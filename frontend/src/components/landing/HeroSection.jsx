@@ -79,7 +79,7 @@ export default function HeroSection() {
               transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
             >
               <image
-                href="/images/hero-bg.jpg"
+                href="/images/hero-bg.jpg?v=2"
                 width="1024"
                 height="571"
                 preserveAspectRatio="none"
@@ -113,7 +113,7 @@ export default function HeroSection() {
                 transition={{ duration: 0.85, delay: 0.22, ease: EASE_OUT_EXPO }}
               >
                 <motion.g
-                  animate={{ y: [0, -7, 0] }}
+                  animate={{ y: [12, 4, 12] }}
                   transition={{
                     duration: 5.8,
                     delay: 1.05,
@@ -122,7 +122,7 @@ export default function HeroSection() {
                   }}
                 >
                   <image
-                    href="/images/hero-hand-cutout.png"
+                    href="/images/hero-hand-cutout.png?v=2"
                     width="1024"
                     height="571"
                     preserveAspectRatio="none"
@@ -315,7 +315,7 @@ export default function HeroSection() {
         className="relative overflow-hidden rounded-[28px] bg-[var(--color-brand)] text-white lg:hidden"
       >
         <img
-          src="/images/hero-bg.jpg"
+          src="/images/hero-bg.jpg?v=2"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-90"
@@ -407,10 +407,10 @@ export default function HeroSection() {
                 transition={{ duration: 0.75, delay: 0.2, ease: EASE_OUT_EXPO }}
               >
                 <motion.g
-                  animate={{ y: [0, -5, 0] }}
+                  animate={{ y: [8, 2, 8] }}
                   transition={{ duration: 5.5, delay: 0.95, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  <image href="/images/hero-hand-cutout.png" width="1024" height="571" />
+                  <image href="/images/hero-hand-cutout.png?v=2" width="1024" height="571" />
                 </motion.g>
               </motion.g>
               <motion.text
