@@ -15,6 +15,7 @@ import PaperResumeSheet from '../components/ats/PaperResumeSheet'
 import ScoreBreakdownRow from '../components/ats/ScoreBreakdownRow'
 import SkillRow from '../components/ats/SkillRow'
 import PageShell from '../components/layout/PageShell'
+import { CountUpNumber } from '../components/motion/MotionPrimitives'
 import PillButton from '../components/ui/PillButton'
 import TagPill from '../components/ui/TagPill'
 import { getSampleById, SAMPLE_ANALYSES } from '../data/samples'
@@ -147,9 +148,13 @@ export default function ResultsPage() {
               EXPLAINABLE ATS SCORE
             </span>
             <div className="mt-5 flex items-baseline gap-2">
-              <span className="font-mono-num text-6xl leading-none font-bold tracking-tight">
-                {analysis.overallScore}
-              </span>
+              <CountUpNumber
+                key={`${analysis.id}-${analysis.overallScore}`}
+                value={analysis.overallScore}
+                delay={0.12}
+                duration={0.85}
+                className="font-mono-num text-6xl leading-none font-bold tracking-tight"
+              />
               <span className="font-mono-num text-xl font-medium text-white/80">/ 100</span>
             </div>
             <p className="font-mono-num mt-3 text-xs leading-relaxed text-[var(--color-brand-tint)]">

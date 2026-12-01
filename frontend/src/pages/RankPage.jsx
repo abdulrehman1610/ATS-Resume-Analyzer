@@ -1,7 +1,9 @@
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpDown, FileCheck2, Loader2, RotateCcw, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import ScoreBreakdownRow from '../components/ats/ScoreBreakdownRow'
 import PageShell from '../components/layout/PageShell'
+import { EASE_OUT_EXPO } from '../components/motion/MotionPrimitives'
 import PillButton from '../components/ui/PillButton'
 import TagPill from '../components/ui/TagPill'
 import { RANK_CANDIDATES, RANK_ROLE_TITLE, RANK_SAMPLE_JD } from '../data/rankSamples'
@@ -253,8 +255,16 @@ export default function RankPage() {
         </div>
 
         {/* Selected candidate point-by-point panel */}
-        {selected && (
-          <aside className="flex flex-col gap-5 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
+        <AnimatePresence mode="wait">
+          {selected && (
+            <motion.aside
+              key={selected.fileName}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+              className="flex flex-col gap-5 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]"
+            >
             <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] pb-4">
               <div className="min-w-0">
                 <span className="font-mono-num text-xs font-bold text-[var(--color-brand)]">
@@ -315,8 +325,9 @@ export default function RankPage() {
                 Open full annotated report
               </PillButton>
             )}
-          </aside>
-        )}
+            </motion.aside>
+          )}
+        </AnimatePresence>
       </section>
     </PageShell>
   )

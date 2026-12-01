@@ -24,7 +24,7 @@ export default function OverlayCard({
 
   const content = (
     <div
-      className={`group flex items-center justify-between gap-4 rounded-[20px] border px-4 py-3.5 shadow-[var(--shadow-overlay)] backdrop-blur-sm transition-transform hover:-translate-y-0.5 ${cardClasses} ${className}`}
+      className={`group flex items-center justify-between gap-4 rounded-[20px] border px-4 py-3.5 shadow-[var(--shadow-overlay)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 active:translate-y-0 ${cardClasses} ${className}`}
     >
       <div className="min-w-0">
         <div className="truncate text-sm font-semibold tracking-[-0.01em]">{title}</div>
@@ -36,7 +36,10 @@ export default function OverlayCard({
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${circleClasses}`}
         aria-hidden="true"
       >
-        <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
+        <ArrowUpRight
+          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          strokeWidth={2.2}
+        />
       </span>
     </div>
   )
@@ -51,7 +54,7 @@ export default function OverlayCard({
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className="block w-full text-left cursor-pointer">
+      <button type="button" onClick={onClick} className="block w-full cursor-pointer text-left">
         {content}
       </button>
     )

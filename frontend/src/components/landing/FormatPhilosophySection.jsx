@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion'
+import { EASE_OUT_EXPO, ScrollReveal } from '../motion/MotionPrimitives'
 import PillButton from '../ui/PillButton'
 import StatBlock from '../ui/StatBlock'
 import TagPill from '../ui/TagPill'
@@ -9,8 +11,8 @@ export default function FormatPhilosophySection() {
       className="grid grid-cols-1 items-start gap-10 px-2 sm:px-6 lg:grid-cols-[480px_1fr] lg:gap-16 lg:px-12"
     >
       {/* Left: ATS Parser View close-up + caption + Try a sample */}
-      <div className="flex flex-col items-start gap-5">
-        <div className="w-full rounded-[20px] bg-[var(--color-ink)] p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
+      <ScrollReveal className="flex flex-col items-start gap-5">
+        <div className="w-full rounded-[20px] bg-[var(--color-ink)] p-5 text-white shadow-[var(--shadow-card)] transition-transform duration-300 hover:-translate-y-1 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <span className="font-mono-num text-[11px] font-semibold tracking-wider text-white/80">
               ATS PARSER VIEW · FORMAT CHECK
@@ -27,7 +29,14 @@ export default function FormatPhilosophySection() {
             <p className="font-mono-num mt-2 text-xs leading-relaxed text-[var(--color-ink)]">
               Python scikit-learn Pandas NumPy SQL PostgreSQL Tableau Git
             </p>
-            <div className="my-2.5 h-0.5 w-full rounded-full bg-[var(--color-penalty)]" />
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.65, delay: 0.2, ease: EASE_OUT_EXPO }}
+              style={{ transformOrigin: 'left' }}
+              className="my-2.5 h-0.5 w-full rounded-full bg-[var(--color-penalty)]"
+            />
             <p className="text-xs font-medium text-[var(--color-penalty)]">
               Columns merged across horizontal line break (-5 pts)
             </p>
@@ -49,10 +58,10 @@ export default function FormatPhilosophySection() {
         <PillButton to="/results?sample=junior-ds" variant="primary" size="md">
           Try a sample
         </PillButton>
-      </div>
+      </ScrollReveal>
 
       {/* Right: Tag + two-tone headline + two stats */}
-      <div className="flex flex-col items-start gap-7 lg:pt-2">
+      <ScrollReveal delay={0.12} className="flex flex-col items-start gap-7 lg:pt-2">
         <TagPill tone="neutral">Explained, not guessed</TagPill>
 
         <h2 className="text-3xl leading-[1.12] font-semibold tracking-[-0.025em] sm:text-[44px]">
@@ -74,7 +83,7 @@ export default function FormatPhilosophySection() {
             caption="Skills 35, semantic relevance 25, experience 15, education 5, ATS format 20."
           />
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   )
 }

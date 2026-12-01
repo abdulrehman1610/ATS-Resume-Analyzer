@@ -1,9 +1,17 @@
+import { motion } from 'framer-motion'
 import { Check, FileText, ListOrdered, ScanSearch, Upload } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import FixRow from '../ats/FixRow'
 import ScoreBreakdownRow from '../ats/ScoreBreakdownRow'
+import { EASE_OUT_EXPO, ScrollReveal } from '../motion/MotionPrimitives'
 import OverlayCard from '../ui/OverlayCard'
 import PillButton from '../ui/PillButton'
+
+const TRIO_ICONS = [
+  { Icon: Upload, bg: 'bg-[var(--color-brand)]', delay: 0.05 },
+  { Icon: ScanSearch, bg: 'bg-[var(--color-ink)]', delay: 0.14 },
+  { Icon: Check, bg: 'bg-[var(--color-success)]', delay: 0.23 },
+]
 
 export default function WorkflowModesSection() {
   return (
@@ -12,17 +20,20 @@ export default function WorkflowModesSection() {
       className="grid grid-cols-1 items-center gap-10 px-2 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:px-12"
     >
       {/* Left column: overlapping 3-icon trio, heading, copy, CTA, 2 mode cards */}
-      <div className="flex flex-col items-start gap-6">
+      <ScrollReveal className="flex flex-col items-start gap-6">
         <div className="flex items-center -space-x-2.5" aria-hidden="true">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--color-brand)] text-white">
-            <Upload className="h-4 w-4" strokeWidth={2.2} />
-          </span>
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--color-ink)] text-white">
-            <ScanSearch className="h-4 w-4" strokeWidth={2.2} />
-          </span>
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--color-success)] text-white">
-            <Check className="h-4 w-4" strokeWidth={2.4} />
-          </span>
+          {TRIO_ICONS.map(({ Icon, bg, delay }, idx) => (
+            <motion.span
+              key={idx}
+              initial={{ opacity: 0, scale: 0.75, x: -8 }}
+              whileInView={{ opacity: 1, scale: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.45, delay, ease: EASE_OUT_EXPO }}
+              className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--color-bg)] ${bg} text-white`}
+            >
+              <Icon className="h-4 w-4" strokeWidth={2.2} />
+            </motion.span>
+          ))}
         </div>
 
         <h2 className="text-3xl leading-[1.1] font-bold tracking-[-0.025em] text-[var(--color-ink)] sm:text-[44px]">
@@ -42,9 +53,9 @@ export default function WorkflowModesSection() {
         <div className="grid w-full grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
           <Link
             to="/analyze"
-            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-brand)]"
+            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-brand)] hover:shadow-[var(--shadow-card)]"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-brand-soft)] text-[var(--color-brand)] transition-transform duration-200 group-hover:scale-105">
               <FileText className="h-5 w-5" />
             </span>
             <div>
@@ -59,9 +70,9 @@ export default function WorkflowModesSection() {
 
           <Link
             to="/rank"
-            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-brand)]"
+            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-brand)] hover:shadow-[var(--shadow-card)]"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-brand-soft)] text-[var(--color-brand)] transition-transform duration-200 group-hover:scale-105">
               <ListOrdered className="h-5 w-5" />
             </span>
             <div>
@@ -74,10 +85,13 @@ export default function WorkflowModesSection() {
             </div>
           </Link>
         </div>
-      </div>
+      </ScrollReveal>
 
       {/* Right column: large soft-blue results visual + dark overlay card */}
-      <div className="relative flex flex-col justify-between gap-6 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-brand-soft)] p-5 sm:p-7">
+      <ScrollReveal
+        delay={0.12}
+        className="relative flex flex-col justify-between gap-6 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-brand-soft)] p-5 sm:p-7"
+      >
         <div className="rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
             <span className="text-sm font-semibold text-[var(--color-ink)]">
@@ -109,7 +123,7 @@ export default function WorkflowModesSection() {
           subtitle="Skills 26/35 · Relevance 18/25 · Experience 10/15 · Education 5/5 · Format 13/20"
           to="/results?sample=junior-ds"
         />
-      </div>
+      </ScrollReveal>
     </section>
   )
 }

@@ -1,3 +1,6 @@
+import { motion } from 'framer-motion'
+import { EASE_OUT_EXPO } from '../motion/MotionPrimitives'
+
 export default function ScoreBreakdownRow({
   label,
   score,
@@ -35,9 +38,12 @@ export default function ScoreBreakdownRow({
         aria-valuemax={max}
         aria-label={`${label} score`}
       >
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
-          style={{ width: `${pct}%` }}
+        <motion.div
+          initial={{ width: 0 }}
+          whileInView={{ width: `${pct}%` }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
+          className={`h-full rounded-full ${barColor}`}
         />
       </div>
     </div>
