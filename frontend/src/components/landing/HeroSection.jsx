@@ -3,7 +3,8 @@ import { ArrowUpRight, FileCheck, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SAMPLE_ANALYSES } from '../../data/samples'
-import { CountUpNumber, EASE_OUT_EXPO } from '../motion/MotionPrimitives'
+import { EASE_OUT_EXPO } from '../motion/easing'
+import { CountUpNumber } from '../motion/MotionPrimitives'
 import PillButton from '../ui/PillButton'
 
 const HERO_NOTCH_PATH =

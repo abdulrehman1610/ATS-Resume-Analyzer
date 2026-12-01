@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { FileCheck, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { EASE_OUT_EXPO } from '../motion/MotionPrimitives'
+import { EASE_OUT_EXPO } from '../motion/easing'
 import PillButton from '../ui/PillButton'
 
 const NAV_LINKS = [

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { EASE_OUT_EXPO } from '../motion/MotionPrimitives'
+import { EASE_OUT_EXPO } from '../motion/easing'
 
 export default function ScoreBreakdownRow({
   label,

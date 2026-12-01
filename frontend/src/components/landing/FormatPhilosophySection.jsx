@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
-import { EASE_OUT_EXPO, ScrollReveal } from '../motion/MotionPrimitives'
+import { EASE_OUT_EXPO } from '../motion/easing'
+import { ScrollReveal } from '../motion/MotionPrimitives'
 import PillButton from '../ui/PillButton'
 import StatBlock from '../ui/StatBlock'
 import TagPill from '../ui/TagPill'

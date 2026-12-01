@@ -1,7 +1,6 @@
 import { animate, motion, useInView } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-
-export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1]
+import { EASE_OUT_EXPO } from './easing'
 
 export function PageTransition({ children }) {
   return (

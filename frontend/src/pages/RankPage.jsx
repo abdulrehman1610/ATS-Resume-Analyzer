@@ -3,7 +3,7 @@ import { ArrowUpDown, FileCheck2, Loader2, RotateCcw, Upload } from 'lucide-reac
 import { useRef, useState } from 'react'
 import ScoreBreakdownRow from '../components/ats/ScoreBreakdownRow'
 import PageShell from '../components/layout/PageShell'
-import { EASE_OUT_EXPO } from '../components/motion/MotionPrimitives'
+import { EASE_OUT_EXPO } from '../components/motion/easing'
 import PillButton from '../components/ui/PillButton'
 import TagPill from '../components/ui/TagPill'
 import { RANK_CANDIDATES, RANK_ROLE_TITLE, RANK_SAMPLE_JD } from '../data/rankSamples'
