@@ -1,31 +1,25 @@
-import { ArrowUpRight, ChevronLeft, ChevronRight, FileCheck, Menu, X } from 'lucide-react'
+import { ArrowUpRight, FileCheck, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SAMPLE_ANALYSES } from '../../data/samples'
 import PillButton from '../ui/PillButton'
 
 const HERO_NOTCH_PATH =
-  'M0 28q0-5.57 2.131-10.715 2.132-5.146 6.07-9.084 3.938-3.938 9.084-6.07 5.145-2.131 10.715-2.131h496q5.172 0 9.95 1.979 4.778 1.979 8.435 5.636 3.657 3.657 5.636 8.435 1.979 4.778 1.979 9.95 0 5.172 1.979 9.95 1.979 4.778 5.636 8.435 3.657 3.657 8.435 5.636 4.778 1.979 9.95 1.979h240q5.172 0 9.95-1.979 4.778-1.979 8.435-5.636 3.657-3.657 5.636-8.435 1.979-4.778 1.979-9.95 0-5.172 1.979-9.95 1.979-4.778 5.636-8.435 3.657-3.657 8.435-5.636 4.778-1.979 9.95-1.979h496q5.569 0 10.715 2.131 5.146 2.132 9.084 6.07 3.938 3.938 6.07 9.084 2.131 5.145 2.131 10.715v334.17q-.001 3.775-1.52 7.231-1.518 3.457-4.297 6.012-2.778 2.555-6.35 3.778-3.571 1.224-7.333 .909-6.265-.513-12.21 1.533-5.944 2.045-10.567 6.305-4.623 4.26-7.147 10.018-2.524 5.758-2.523 12.044-.001 6.286 2.523 12.044 2.524 5.758 7.147 10.018 4.623 4.26 10.567 6.305 5.945 2.046 12.21 1.533 3.762-.315 7.333 .909 3.572 1.223 6.35 3.778 2.779 2.555 4.297 6.012 1.519 3.456 1.52 7.231v334.17q0 5.569-2.131 10.715-2.132 5.146-6.07 9.084-3.938 3.938-9.084 6.07-5.146 2.131-10.715 2.131h-1336q-5.57 0-10.715-2.131-5.146-2.132-9.084-6.07-3.938-3.938-6.07-9.084-2.131-5.146-2.131-10.715v-334.17q.002-3.775 1.52-7.231 1.518-3.457 4.297-6.012 2.779-2.555 6.35-3.778 3.571-1.224 7.333-.909 6.265 .513 12.21-1.533 5.944-2.045 10.567-6.305 4.623-4.26 7.147-10.018 2.524-5.758 2.524-12.044 0-6.286-2.524-12.044-2.524-5.758-7.147-10.018-4.623-4.26-10.567-6.305-5.945-2.046-12.21-1.533-3.762 .315-7.333-.909-3.571-1.223-6.35-3.778-2.779-2.555-4.297-6.012-1.518-3.456-1.52-7.231z'
+  'M0 28q0-5.57 2.131-10.715 2.132-5.146 6.07-9.084 3.938-3.938 9.084-6.07 5.145-2.131 10.715-2.131h496q5.172 0 9.95 1.979 4.778 1.979 8.435 5.636 3.657 3.657 5.636 8.435 1.979 4.778 1.979 9.95 0 5.172 1.979 9.95 1.979 4.778 5.636 8.435 3.657 3.657 8.435 5.636 4.778 1.979 9.95 1.979h240q5.172 0 9.95-1.979 4.778-1.979 8.435-5.636 3.657-3.657 5.636-8.435 1.979-4.778 1.979-9.95 0-5.172 1.979-9.95 1.979-4.778 5.636-8.435 3.657-3.657 8.435-5.636 4.778-1.979 9.95-1.979h496q5.569 0 10.715 2.131 5.146 2.132 9.084 6.07 3.938 3.938 6.07 9.084 2.131 5.145 2.131 10.715v764q0 5.569-2.131 10.715-2.132 5.146-6.07 9.084-3.938 3.938-9.084 6.07-5.146 2.131-10.715 2.131h-1336q-5.57 0-10.715-2.131-5.146-2.132-9.084-6.07-3.938-3.938-6.07-9.084-2.131-5.146-2.131-10.715v-764z'
 
 export default function HeroSection() {
-  const [sampleIndex, setSampleIndex] = useState(0)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  const sample = SAMPLE_ANALYSES[sampleIndex]
-
-  const prevSample = () =>
-    setSampleIndex((i) => (i - 1 + SAMPLE_ANALYSES.length) % SAMPLE_ANALYSES.length)
-  const nextSample = () => setSampleIndex((i) => (i + 1) % SAMPLE_ANALYSES.length)
+  const sample = SAMPLE_ANALYSES[0]
 
   return (
     <section aria-label="Hero" className="w-full">
-      {/* Desktop notched hero matching index.html (1024px+) */}
+      {/* Desktop notched hero (1024px+) */}
       <div className="relative hidden aspect-[1392/820] w-full select-none lg:block">
         {/* Unified 4-layer knockout SVG keeps background, solid headline, hand cutout, and stroke outline locked in exact registration */}
         <svg
           viewBox="0 0 1392 820"
           preserveAspectRatio="xMidYMid meet"
-          className="h-full w-full overflow-visible"
+          className="h-full w-full"
           role="img"
           aria-label="Know your score — hand holding resumes against blue sky with outline knockout text"
         >
@@ -45,23 +39,21 @@ export default function HeroSection() {
               preserveAspectRatio="none"
               transform="matrix(1.436077 0 0 1.436077 -39.2715 0)"
             />
-          </g>
 
-          {/* Layer 2: Solid white display headline behind hand & resumes */}
-          <text
-            x="696"
-            y="294"
-            textAnchor="middle"
-            fill="#FFFFFF"
-            fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-            fontSize="212"
-            letterSpacing="3"
-          >
-            KNOW YOUR SCORE
-          </text>
+            {/* Layer 2: Solid white display headline behind hand & resumes */}
+            <text
+              x="696"
+              y="292"
+              textAnchor="middle"
+              fill="#FFFFFF"
+              fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
+              fontSize="182"
+              letterSpacing="1.5"
+            >
+              KNOW YOUR SCORE
+            </text>
 
-          {/* Layer 3: Foreground cutout of hand holding fanned resumes */}
-          <g clipPath="url(#hero-notch-clip)">
+            {/* Layer 3: Foreground cutout of hand holding fanned resumes */}
             <image
               href="/images/hero-hand-cutout.png"
               width="1024"
@@ -69,23 +61,23 @@ export default function HeroSection() {
               preserveAspectRatio="none"
               transform="matrix(1.436077 0 0 1.436077 -39.2715 0)"
             />
-          </g>
 
-          {/* Layer 4: Outline-only stroke above the hand/resumes */}
-          <text
-            x="696"
-            y="294"
-            textAnchor="middle"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.6"
-            strokeLinejoin="round"
-            fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-            fontSize="212"
-            letterSpacing="3"
-          >
-            KNOW YOUR SCORE
-          </text>
+            {/* Layer 4: Outline-only stroke above the hand/resumes */}
+            <text
+              x="696"
+              y="292"
+              textAnchor="middle"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+              fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
+              fontSize="182"
+              letterSpacing="1.5"
+            >
+              KNOW YOUR SCORE
+            </text>
+          </g>
         </svg>
 
         {/* Top center brand inside the white cutout notch */}
@@ -132,18 +124,18 @@ export default function HeroSection() {
         </div>
 
         {/* Left supporting copy + white pill CTA */}
-        <div className="absolute bottom-[16%] left-[3.5%] z-10 flex max-w-[305px] flex-col items-start gap-5">
-          <p className="text-[17px] leading-[1.5] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]">
+        <div className="absolute top-[48%] left-[3.6%] z-10 flex max-w-[310px] flex-col items-start gap-5">
+          <p className="text-[17px] leading-[1.5] font-semibold text-white drop-shadow-[0_2px_6px_rgba(11,11,15,0.45)]">
             Score your resume against any job description across five weighted criteria — every
             point explained, never guessed.
           </p>
-          <PillButton to="/analyze" variant="secondary" size="md" className="h-[44px] px-6">
+          <PillButton to="/analyze" variant="secondary" size="md" className="h-[44px] px-6 shadow-[var(--shadow-card)]">
             Analyze resume
           </PillButton>
         </div>
 
         {/* Right floating score badge + format penalty pill */}
-        <div className="absolute top-[47%] right-[3.8%] z-10 flex flex-col items-start gap-3">
+        <div className="absolute top-[47%] right-[3.6%] z-10 flex flex-col items-start gap-3">
           <div className="rounded-[20px] border-2 border-white bg-[var(--color-ink)] px-4 py-3 text-white shadow-[var(--shadow-overlay)]">
             <div className="flex items-end gap-1.5">
               <span className="font-mono-num text-[32px] leading-none font-bold">
@@ -167,7 +159,7 @@ export default function HeroSection() {
         {/* Bottom-right sample caption card */}
         <Link
           to={`/results?sample=${sample.id}`}
-          className="group absolute right-[2.8%] bottom-[3.6%] z-10 flex w-[356px] items-center justify-between gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-overlay)] transition-transform hover:-translate-y-0.5"
+          className="group absolute right-[3.2%] bottom-[4.2%] z-10 flex w-[356px] items-center justify-between gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-overlay)] transition-transform hover:-translate-y-0.5"
         >
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold text-[var(--color-ink)]">
@@ -181,25 +173,6 @@ export default function HeroSection() {
             <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
           </span>
         </Link>
-
-        {/* Circular side carousel arrows seated in left/right cutouts */}
-        <button
-          type="button"
-          onClick={prevSample}
-          aria-label="Previous sample resume"
-          className="absolute top-[47.3%] left-0 z-20 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--color-ink)] text-white shadow-[0_8px_12px_rgba(11,11,15,0.12)] transition-transform hover:scale-105"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-
-        <button
-          type="button"
-          onClick={nextSample}
-          aria-label="Next sample resume"
-          className="absolute top-[47.3%] right-0 z-20 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--color-ink)] text-white shadow-[0_8px_12px_rgba(11,11,15,0.12)] transition-transform hover:scale-105"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
       </div>
 
       {/* Responsive Mobile & Tablet Hero (390px – 1023px) */}
@@ -232,16 +205,32 @@ export default function HeroSection() {
 
           {mobileMenuOpen && (
             <div className="flex flex-col gap-1 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-[var(--color-ink)] shadow-[var(--shadow-card)]">
-              <Link to="/" onClick={() => setMobileMenuOpen(false)} className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--color-brand)]">
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--color-brand)]"
+              >
                 Home
               </Link>
-              <Link to="/how-it-works" onClick={() => setMobileMenuOpen(false)} className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]">
+              <Link
+                to="/how-it-works"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]"
+              >
                 How scoring works
               </Link>
-              <Link to="/evaluation" onClick={() => setMobileMenuOpen(false)} className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]">
+              <Link
+                to="/evaluation"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]"
+              >
                 Evaluation
               </Link>
-              <Link to="/rank" onClick={() => setMobileMenuOpen(false)} className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]">
+              <Link
+                to="/rank"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]"
+              >
                 Rank resumes
               </Link>
               <PillButton to="/analyze" variant="primary" className="mt-1 w-full">
@@ -255,26 +244,26 @@ export default function HeroSection() {
             <svg viewBox="0 0 1024 571" className="h-full w-full" aria-label="Know your score">
               <text
                 x="512"
-                y="215"
+                y="210"
                 textAnchor="middle"
                 fill="#FFFFFF"
                 fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-                fontSize="148"
-                letterSpacing="2"
+                fontSize="126"
+                letterSpacing="1.5"
               >
                 KNOW YOUR SCORE
               </text>
               <image href="/images/hero-hand-cutout.png" width="1024" height="571" />
               <text
                 x="512"
-                y="215"
+                y="210"
                 textAnchor="middle"
                 fill="none"
                 stroke="#FFFFFF"
-                strokeWidth="2.4"
+                strokeWidth="2.2"
                 fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-                fontSize="148"
-                letterSpacing="2"
+                fontSize="126"
+                letterSpacing="1.5"
               >
                 KNOW YOUR SCORE
               </text>
@@ -282,7 +271,7 @@ export default function HeroSection() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <p className="text-base leading-relaxed font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+            <p className="text-base leading-relaxed font-semibold text-white drop-shadow-[0_2px_6px_rgba(11,11,15,0.45)]">
               Score your resume against any job description across five weighted criteria — every
               point explained, never guessed.
             </p>
@@ -297,38 +286,20 @@ export default function HeroSection() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={prevSample}
-                aria-label="Previous sample resume"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-ink)] text-white"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <Link
-                to={`/results?sample=${sample.id}`}
-                className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-ink)] shadow-[var(--shadow-card)]"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold sm:text-sm">
-                    {sample.heroCaption}
-                  </div>
-                  <div className="truncate text-[11px] text-[var(--color-text-secondary)]">
-                    {sample.heroSummary}
-                  </div>
+            <Link
+              to={`/results?sample=${sample.id}`}
+              className="flex items-center justify-between gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-ink)] shadow-[var(--shadow-card)]"
+            >
+              <div className="min-w-0">
+                <div className="truncate text-xs font-semibold sm:text-sm">
+                  {sample.heroCaption}
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--color-brand)]" />
-              </Link>
-              <button
-                type="button"
-                onClick={nextSample}
-                aria-label="Next sample resume"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-ink)] text-white"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+                <div className="truncate text-[11px] text-[var(--color-text-secondary)]">
+                  {sample.heroSummary}
+                </div>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--color-brand)]" />
+            </Link>
           </div>
         </div>
       </div>
