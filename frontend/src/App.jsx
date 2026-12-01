@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import PageShell from './components/layout/PageShell'
+import AnalyzePage from './pages/AnalyzePage'
 import LandingPage from './pages/LandingPage'
+import ResultsPage from './pages/ResultsPage'
 
 function PlaceholderPage({ title }) {
   return (
@@ -20,8 +22,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/analyze" element={<PlaceholderPage title="Analyze resume" />} />
-        <Route path="/results" element={<PlaceholderPage title="Results" />} />
+        <Route path="/analyze" element={<AnalyzePage />} />
+        <Route path="/results" element={<ResultsPage />} />
         <Route path="/rank" element={<PlaceholderPage title="Rank resumes" />} />
         <Route path="/how-it-works" element={<PlaceholderPage title="How scoring works" />} />
         <Route path="/evaluation" element={<PlaceholderPage title="Evaluation" />} />
