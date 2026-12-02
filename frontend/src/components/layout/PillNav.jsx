@@ -107,7 +107,7 @@ export default function PillNav() {
           ref={navRef}
           onMouseMove={handleMouseMove}
           aria-label="Primary navigation"
-          className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full px-3.5 transition-all duration-300 ease-out sm:px-5 lg:grid lg:h-[48px] lg:grid-cols-[1fr_auto_1fr] lg:px-3 xl:h-[52px] xl:px-4 ${
+          className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full px-3.5 transition-all duration-300 ease-out sm:px-5 lg:grid lg:h-[48px] lg:grid-cols-[1fr_auto_1fr] lg:px-6 xl:h-[52px] ${
             isHeroDocked
               ? 'liquid-glass-bar lg:overflow-visible lg:!border-transparent lg:!bg-transparent lg:!shadow-none lg:![backdrop-filter:none]'
               : 'liquid-glass-bar'
@@ -126,14 +126,8 @@ export default function PillNav() {
           )}
 
           {/* Left Zone (Desktop): Home & How scoring works */}
-          <div className="relative z-10 hidden items-center justify-start lg:flex">
-            <div
-              className={`flex items-center gap-1 rounded-full transition-all duration-300 xl:gap-1.5 ${
-                isHeroDocked ? 'liquid-glass-capsule-hero p-1' : 'p-0.5'
-              }`}
-            >
-              {LEFT_LINKS.map(renderDesktopLink)}
-            </div>
+          <div className="relative z-10 hidden items-center justify-start gap-1 lg:flex xl:gap-2">
+            {LEFT_LINKS.map(renderDesktopLink)}
           </div>
 
           {/* Center Zone: Brand Logo */}
@@ -148,22 +142,16 @@ export default function PillNav() {
           </Link>
 
           {/* Right Zone (Desktop): Evaluation, Rank resumes & Analyze CTA */}
-          <div className="relative z-10 hidden items-center justify-end lg:flex">
-            <div
-              className={`flex items-center gap-1 rounded-full transition-all duration-300 xl:gap-1.5 ${
-                isHeroDocked ? 'liquid-glass-capsule-hero p-1 pl-2' : 'p-0.5'
-              }`}
+          <div className="relative z-10 hidden items-center justify-end gap-1 lg:flex xl:gap-2">
+            {RIGHT_LINKS.map(renderDesktopLink)}
+            <PillButton
+              to="/analyze"
+              variant={isHeroDocked ? 'secondary' : 'primary'}
+              size="sm"
+              className="ml-1.5 h-[36px] px-4 shadow-[0_2px_10px_rgba(11,11,15,0.12)] xl:h-[38px] xl:px-5"
             >
-              {RIGHT_LINKS.map(renderDesktopLink)}
-              <PillButton
-                to="/analyze"
-                variant={isHeroDocked ? 'secondary' : 'primary'}
-                size="sm"
-                className="ml-1 h-[34px] px-4 shadow-[0_2px_10px_rgba(11,11,15,0.12)] xl:h-[36px] xl:px-5"
-              >
-                Analyze resume
-              </PillButton>
-            </div>
+              Analyze resume
+            </PillButton>
           </div>
 
           {/* Mobile Menu Button */}
