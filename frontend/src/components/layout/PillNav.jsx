@@ -17,6 +17,35 @@ const RIGHT_LINKS = [
 
 const ALL_LINKS = [...LEFT_LINKS, ...RIGHT_LINKS]
 
+// Optical curved-bevel displacement map: neutral #808080 center keeps text sharp while outer pill walls bend background pixels
+const LENS_MAP_SVG = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 60" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="gx" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="rgb(245,128,128)" />
+        <stop offset="3.5%" stop-color="rgb(128,128,128)" />
+        <stop offset="96.5%" stop-color="rgb(128,128,128)" />
+        <stop offset="100%" stop-color="rgb(12,128,128)" />
+      </linearGradient>
+      <linearGradient id="gy" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(128,248,128,0.95)" />
+        <stop offset="22%" stop-color="rgba(128,128,128,0)" />
+        <stop offset="78%" stop-color="rgba(128,128,128,0)" />
+        <stop offset="100%" stop-color="rgba(128,10,128,0.95)" />
+      </linearGradient>
+      <filter id="soft">
+        <feGaussianBlur stdDeviation="3.5" />
+      </filter>
+    </defs>
+    <rect width="1000" height="60" fill="#808080" />
+    <rect width="1000" height="60" rx="30" fill="url(#gx)" />
+    <rect width="1000" height="60" rx="30" fill="url(#gy)" />
+    <rect x="16" y="9" width="968" height="42" rx="21" fill="#808080" filter="url(#soft)" />
+  </svg>`,
+)
+
+const LENS_MAP_URI = `data:image/svg+xml,${LENS_MAP_SVG}`
+
 export default function PillNav() {
   const { pathname } = useLocation()
   const [openOnPath, setOpenOnPath] = useState(null)
@@ -59,8 +88,8 @@ export default function PillNav() {
               ? 'font-semibold text-white'
               : 'text-white/90 hover:text-white'
             : active
-              ? 'font-semibold text-[var(--color-brand)]'
-              : 'text-[var(--color-ink)]/80 hover:text-[var(--color-ink)]'
+              ? 'font-semibold text-[var(--color-ink)]'
+              : 'text-[#3F3F46] hover:text-[var(--color-ink)]'
         }`}
       >
         {active && (
@@ -79,22 +108,30 @@ export default function PillNav() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50">
-      {/* Hidden SVG Optical Refraction Filter for Liquid Glass */}
+      {/* Hidden SVG Optical Curved-Meniscus Lens Filter */}
       <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">
         <defs>
-          <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.045"
-              numOctaves="2"
-              seed="7"
-              result="noise"
+          <filter
+            id="liquid-glass-lens"
+            x="-5%"
+            y="-15%"
+            width="110%"
+            height="130%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feImage
+              href={LENS_MAP_URI}
+              x="0%"
+              y="0%"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              result="lensMap"
             />
-            <feGaussianBlur in="noise" stdDeviation="2.2" result="smoothNoise" />
             <feDisplacementMap
               in="SourceGraphic"
-              in2="smoothNoise"
-              scale="7"
+              in2="lensMap"
+              scale="26"
               xChannelSelector="R"
               yChannelSelector="G"
             />
@@ -107,20 +144,20 @@ export default function PillNav() {
           ref={navRef}
           onMouseMove={handleMouseMove}
           aria-label="Primary navigation"
-          className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full px-3.5 transition-all duration-300 ease-out sm:px-5 lg:grid lg:h-[48px] lg:grid-cols-[1fr_auto_1fr] lg:px-6 xl:h-[52px] ${
+          className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full pl-4 pr-2 transition-all duration-300 ease-out sm:pl-5 sm:pr-2.5 lg:grid lg:h-[52px] lg:grid-cols-[1fr_auto_1fr] ${
             isHeroDocked
-              ? 'liquid-glass-bar lg:overflow-visible lg:!border-transparent lg:!bg-transparent lg:!shadow-none lg:![backdrop-filter:none]'
-              : 'liquid-glass-bar'
+              ? 'liquid-glass-bar lg:overflow-visible lg:px-6 lg:!border-transparent lg:!bg-transparent lg:!shadow-none lg:![backdrop-filter:none] lg:before:hidden'
+              : 'liquid-glass-bar lg:mx-4 lg:pl-5 lg:pr-2'
           }`}
         >
-          {/* Interactive specular cursor sheen on full Liquid Glass bar */}
+          {/* Interactive specular glass sheen following cursor */}
           {!isHeroDocked && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 group-hover/nav:opacity-100"
               style={{
                 background:
-                  'radial-gradient(220px circle at var(--glass-x, 50%) var(--glass-y, 50%), rgba(255,255,255,0.55), transparent 70%)',
+                  'radial-gradient(240px circle at var(--glass-x, 50%) var(--glass-y, 50%), rgba(255,255,255,0.45), transparent 68%)',
               }}
             />
           )}
@@ -135,20 +172,20 @@ export default function PillNav() {
             to="/"
             className="group relative z-10 flex items-center gap-2 text-[13px] font-bold tracking-[-0.01em] text-[var(--color-ink)] xl:text-sm"
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-brand)] text-white shadow-[0_2px_8px_rgba(37,99,235,0.35)] transition-transform duration-200 group-hover:scale-105">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-brand)] text-white shadow-[0_2px_8px_rgba(37,99,235,0.3)] transition-transform duration-200 group-hover:scale-105">
               <FileCheck className="h-3.5 w-3.5" strokeWidth={2.3} />
             </span>
             <span className="whitespace-nowrap">ATS Resume Analyzer</span>
           </Link>
 
-          {/* Right Zone (Desktop): Evaluation, Rank resumes & Analyze CTA */}
+          {/* Right Zone (Desktop): Evaluation, Rank resumes & concentric Analyze CTA */}
           <div className="relative z-10 hidden items-center justify-end gap-1 lg:flex xl:gap-2">
             {RIGHT_LINKS.map(renderDesktopLink)}
             <PillButton
               to="/analyze"
               variant={isHeroDocked ? 'secondary' : 'primary'}
               size="sm"
-              className="ml-1.5 h-[36px] px-4 shadow-[0_2px_10px_rgba(11,11,15,0.12)] xl:h-[38px] xl:px-5"
+              className="ml-2 h-[38px] px-5 shadow-[0_3px_10px_rgba(11,11,15,0.18)] xl:h-[40px] xl:px-5"
             >
               Analyze resume
             </PillButton>
@@ -174,7 +211,7 @@ export default function PillNav() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-              className="liquid-glass-bar pointer-events-auto mt-2 flex flex-col gap-1 rounded-[22px] p-3 lg:hidden"
+              className="liquid-glass-bar pointer-events-auto relative mt-2 flex flex-col gap-1 rounded-[24px] p-3 lg:hidden"
             >
               {ALL_LINKS.map((item) => (
                 <NavLink
@@ -185,8 +222,8 @@ export default function PillNav() {
                   className={({ isActive }) =>
                     `rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                       isActive
-                        ? 'liquid-glass-droplet font-semibold text-[var(--color-brand)]'
-                        : 'text-[var(--color-ink)]/80 hover:bg-white/40 hover:text-[var(--color-ink)]'
+                        ? 'liquid-glass-droplet font-semibold text-[var(--color-ink)]'
+                        : 'text-[#3F3F46] hover:bg-white/40 hover:text-[var(--color-ink)]'
                     }`
                   }
                 >
