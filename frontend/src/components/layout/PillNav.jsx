@@ -19,8 +19,10 @@ const ALL_LINKS = [...LEFT_LINKS, ...RIGHT_LINKS]
 
 export default function PillNav() {
   const { pathname } = useLocation()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [openOnPath, setOpenOnPath] = useState(null)
   const [isScrolled, setIsScrolled] = useState(false)
+
+  const menuOpen = openOnPath === pathname
 
   useEffect(() => {
     const onScroll = () => {
@@ -29,10 +31,6 @@ export default function PillNav() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [pathname])
-
-  useEffect(() => {
-    setMenuOpen(false)
   }, [pathname])
 
   // On desktop Home at the very top, dock transparently into the Hero's top-center white notch
@@ -116,7 +114,7 @@ export default function PillNav() {
           {/* Mobile Menu Button */}
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={() => setOpenOnPath(menuOpen ? null : pathname)}
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-ink)] transition-transform active:scale-95 lg:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
@@ -140,7 +138,7 @@ export default function PillNav() {
                   key={item.to}
                   to={item.to}
                   end={item.to === '/'}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => setOpenOnPath(null)}
                   className={({ isActive }) =>
                     `rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                       isActive
@@ -158,7 +156,7 @@ export default function PillNav() {
                   variant="primary"
                   size="md"
                   className="w-full"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => setOpenOnPath(null)}
                 >
                   Analyze resume
                 </PillButton>
