@@ -1,6 +1,5 @@
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowUpRight, FileCheck, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SAMPLE_ANALYSES } from '../../data/samples'
 import { EASE_OUT_EXPO } from '../motion/easing'
@@ -13,7 +12,6 @@ const HERO_NOTCH_PATH =
 const PARALLAX_SPRING = { stiffness: 120, damping: 24, mass: 0.6 }
 
 export default function HeroSection() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const sample = SAMPLE_ANALYSES[0]
 
   // Normalized cursor position (-0.5 to 0.5) for subtle GPU parallax
@@ -44,7 +42,7 @@ export default function HeroSection() {
 
   return (
     <section aria-label="Hero" className="w-full">
-      {/* Desktop notched hero (1024px+) */}
+      {/* Desktop notched hero (1024px+) — top navigation is provided by the persistent global PillNav */}
       <motion.div
         initial={{ opacity: 0, scale: 0.99 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -53,7 +51,6 @@ export default function HeroSection() {
         onMouseLeave={handleMouseLeave}
         className="relative hidden aspect-[1392/820] w-full select-none lg:block"
       >
-        {/* Unified 4-layer knockout SVG keeps background, solid headline, hand cutout, and stroke outline locked in exact registration */}
         <svg
           viewBox="0 0 1392 820"
           preserveAspectRatio="xMidYMid meet"
@@ -156,64 +153,6 @@ export default function HeroSection() {
             </motion.g>
           </g>
         </svg>
-
-        {/* Top center brand inside the white cutout notch */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT_EXPO }}
-          className="absolute top-[1.5%] left-1/2 z-10 -translate-x-1/2"
-        >
-          <Link
-            to="/"
-            className="group flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-[var(--color-ink)]"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[var(--color-brand)] text-white transition-transform duration-200 group-hover:scale-105">
-              <FileCheck className="h-3.5 w-3.5" strokeWidth={2.3} />
-            </span>
-            <span className="whitespace-nowrap">ATS Resume Analyzer</span>
-          </Link>
-        </motion.div>
-
-        {/* Floating left nav */}
-        <motion.nav
-          aria-label="Hero left navigation"
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1, ease: EASE_OUT_EXPO }}
-          className="absolute top-[2%] left-[2.3%] z-10 flex items-center gap-6"
-        >
-          <Link
-            to="/"
-            className="rounded-full border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-          >
-            Home
-          </Link>
-          <Link
-            to="/how-it-works"
-            className="text-sm font-medium text-white/85 transition-colors hover:text-white"
-          >
-            How scoring works
-          </Link>
-        </motion.nav>
-
-        {/* Floating right nav */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12, ease: EASE_OUT_EXPO }}
-          className="absolute top-[1.8%] right-[2.3%] z-10 flex items-center gap-6"
-        >
-          <Link
-            to="/evaluation"
-            className="text-sm font-medium text-white/85 transition-colors hover:text-white"
-          >
-            Evaluation
-          </Link>
-          <PillButton to="/analyze" variant="secondary" size="sm" className="h-[38px] px-5">
-            Analyze resume
-          </PillButton>
-        </motion.div>
 
         {/* Left supporting copy + white pill CTA */}
         <motion.div
@@ -324,68 +263,6 @@ export default function HeroSection() {
         />
 
         <div className="relative z-10 flex flex-col gap-6 p-4 sm:p-6">
-          {/* Floating white mobile pill nav */}
-          <div className="flex items-center justify-between gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-[var(--color-ink)] shadow-[var(--shadow-card)]">
-            <Link to="/" className="flex items-center gap-2 text-xs font-bold sm:text-sm">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--color-brand)] text-white">
-                <FileCheck className="h-3.5 w-3.5" strokeWidth={2.2} />
-              </span>
-              <span>ATS Resume Analyzer</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] transition-transform active:scale-95"
-            >
-              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
-
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                className="flex flex-col gap-1 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-[var(--color-ink)] shadow-[var(--shadow-card)]"
-              >
-                <Link
-                  to="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--color-brand)]"
-                >
-                  Home
-                </Link>
-                <Link
-                  to="/how-it-works"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]"
-                >
-                  How scoring works
-                </Link>
-                <Link
-                  to="/evaluation"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]"
-                >
-                  Evaluation
-                </Link>
-                <Link
-                  to="/rank"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2 text-sm text-[var(--color-text-secondary)]"
-                >
-                  Rank resumes
-                </Link>
-                <PillButton to="/analyze" variant="primary" className="mt-1 w-full">
-                  Analyze resume
-                </PillButton>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
           {/* Knockout visual stage */}
           <div className="relative mx-auto aspect-[16/10] w-full max-w-[540px] overflow-hidden rounded-[20px]">
             <svg viewBox="0 0 1024 571" className="h-full w-full" aria-label="Know your score">

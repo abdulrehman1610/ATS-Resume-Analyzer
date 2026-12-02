@@ -1,6 +1,7 @@
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import PillNav from './components/layout/PillNav'
 import { PageTransition } from './components/motion/MotionPrimitives'
 import AnalyzePage from './pages/AnalyzePage'
 import EvaluationPage from './pages/EvaluationPage'
@@ -25,6 +26,7 @@ function AnimatedRoutes() {
   return (
     <>
       <ScrollToTop />
+      <PillNav />
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route
