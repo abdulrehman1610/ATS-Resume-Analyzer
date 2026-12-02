@@ -16,9 +16,35 @@ Explainable ATS resume analyzer that scores a resume against a job description a
 
 > Every score is shown with its point-by-point breakdown and recoverable fix suggestions—never as an unexplained number.
 
-## Frontend App (`frontend/`)
+## Repository Structure
 
-Built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **React Router**, and **Lucide React**, following the design tokens and notched knockout hero layout from `design.pen` and `index.html`.
+```text
+.
+├── .github/
+│   └── workflows/ci.yml      # GitHub Actions CI (frontend lint & production build)
+├── design/
+│   ├── design.pen            # Pencil design system, reusable components, and app screens
+│   ├── landing-export.html   # Static desktop landing export reference
+│   └── images/               # Design source hero assets
+├── docs/
+│   └── PRD.md                # Product Requirements Document & evaluation plan
+├── frontend/                 # React 19 + Vite 8 + Tailwind CSS v4 web app
+│   ├── public/images/        # Optimized 2K hero assets served by Vite
+│   ├── src/
+│   │   ├── components/       # Layout, UI primitives, ATS domain widgets, landing & motion
+│   │   ├── data/             # Realistic sample analyses, batch rank rows & rubric metadata
+│   │   ├── pages/            # Route views (/, /analyze, /results, /rank, /how-it-works, /evaluation)
+│   │   ├── services/         # FastAPI client with local preview fallback
+│   │   └── styles/           # CSS custom properties & theme tokens
+│   └── .env.example          # Example environment config (real .env files are gitignored)
+├── .gitattributes
+├── .gitignore                # Ignores private data, resumes (*.pdf/*.docx), raw assets & local tooling
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
+```
+
+## Frontend App (`frontend/`)
 
 ### Routes
 
@@ -47,23 +73,12 @@ npm run lint
 npm run build
 ```
 
-To connect a running FastAPI backend (`POST /api/v1/analyze`, `POST /api/v1/rank`, `GET /health`), set `VITE_API_BASE_URL` (for example `VITE_API_BASE_URL=http://localhost:8000`). Without it, the frontend runs in transparent local preview / sample mode.
+To connect a running FastAPI backend (`POST /api/v1/analyze`, `POST /api/v1/rank`, `GET /health`), copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL`. Without it, the frontend runs in local preview / sample mode.
 
-## Repository Structure
+## Privacy & Git Hygiene
 
-```text
-.
-├── .github/workflows/ci.yml  # GitHub Actions CI (frontend lint + build)
-├── design.pen                # Pencil design system, reusable components, and app screens
-├── index.html                # Desktop landing page HTML export
-├── images/
-│   ├── hero-bg.jpg           # Hero sky & clouds background
-│   └── hero-hand-cutout.png  # Foreground hand-holding-resumes cutout
-├── frontend/                 # React 19 + Vite + Tailwind CSS v4 web app
-├── CONTRIBUTING.md
-├── LICENSE
-└── README.md
-```
+- Candidate resumes (`*.pdf`, `*.docx`), raw datasets (`data/raw/`), secrets/env files (`.env*`), local raw assets (`raw-assets/`), and local agent tooling are excluded via `.gitignore`.
+- See [docs/PRD.md](docs/PRD.md) for the full architecture, evaluation plan, and privacy requirements.
 
 ## License
 

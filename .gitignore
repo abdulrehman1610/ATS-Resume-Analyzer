@@ -1,26 +1,67 @@
-# OS & Editor
-.DS_Store
-Thumbs.db
-Desktop.ini
-*.swp
-*.swo
-.vscode/
-.idea/
+# ==========================================
+# Private, Sensitive & Raw Data
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
 
-# Dependencies & Build
+# Never commit raw datasets or private candidate resumes
+data/raw/
+*.pdf
+*.docx
+
+# Local full-resolution raw/working assets
+raw-assets/
+
+# ==========================================
+# Local AI Agent / GSD Tooling (not app code)
+# ==========================================
+.agent/
+.agents/
+.gemini/
+.gsd/
+adapters/
+scripts/
+GSD-STYLE.md
+PROJECT_RULES.md
+VERSION
+model_capabilities.yaml
+
+# ==========================================
+# Dependencies & Build Outputs
+# ==========================================
 node_modules/
 dist/
 build/
 .next/
 out/
+coverage/
 
-# Python
+# ==========================================
+# Python & Notebooks
+# ==========================================
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
 venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 
-# Environment & Logs
-.env
-.env.local
+# ==========================================
+# OS, Editor & Logs
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
 *.log
+.vscode/
+.idea/
