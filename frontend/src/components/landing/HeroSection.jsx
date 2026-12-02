@@ -220,9 +220,9 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.34, ease: EASE_OUT_EXPO }}
-          className="absolute top-[48%] left-[3.6%] z-10 flex max-w-[310px] flex-col items-start gap-5"
+          className="absolute top-[56.5%] left-[5.2%] z-10 flex max-w-[310px] flex-col items-start gap-5"
         >
-          <p className="text-[17px] leading-[1.5] font-semibold text-white drop-shadow-[0_2px_6px_rgba(11,11,15,0.45)]">
+          <p className="text-[17px] leading-[1.5] font-semibold text-white drop-shadow-[0_2px_10px_rgba(11,11,15,0.65)]">
             Score your resume against any job description across five weighted criteria — every
             point explained, never guessed.
           </p>
@@ -239,7 +239,7 @@ export default function HeroSection() {
         {/* Right floating score badge + format penalty pill */}
         <motion.div
           style={{ x: cardX, y: cardY }}
-          className="absolute top-[47%] right-[3.6%] z-10 flex flex-col items-start gap-3"
+          className="absolute top-[56.5%] right-[5.2%] z-10 flex flex-col items-end gap-3"
         >
           <motion.div
             initial={{ opacity: 0, x: 26, scale: 0.96 }}
@@ -285,7 +285,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.6, ease: EASE_OUT_EXPO }}
-          className="absolute right-[3.2%] bottom-[4.2%] z-10 w-[356px]"
+          className="absolute right-[5.2%] bottom-[4.2%] z-10 w-[356px]"
         >
           <Link
             to={`/results?sample=${sample.id}`}
