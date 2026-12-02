@@ -248,109 +248,154 @@ export default function HeroSection() {
         </motion.div>
       </motion.div>
 
-      {/* Responsive Mobile & Tablet Hero (390px – 1023px) */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-        className="relative overflow-hidden rounded-[28px] bg-[var(--color-brand)] text-white lg:hidden"
-      >
-        <img
-          src="/images/hero-bg.jpg?v=3"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-90"
-        />
+      {/* Responsive Mobile & Tablet Hero (390px – 1023px), inspired by Mobile.html + primary design */}
+      <div className="flex flex-col gap-5 lg:hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+          className="relative overflow-hidden rounded-[28px] bg-[var(--color-brand)] text-white shadow-[var(--shadow-card)]"
+        >
+          <img
+            src="/images/hero-bg.jpg?v=3"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          />
 
-        <div className="relative z-10 flex flex-col gap-6 p-4 sm:p-6">
-          {/* Knockout visual stage */}
-          <div className="relative mx-auto aspect-[16/10] w-full max-w-[540px] overflow-hidden rounded-[20px]">
-            <svg viewBox="0 0 1024 571" className="h-full w-full" aria-label="Know your score">
-              <motion.text
-                x="512"
-                y="210"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-                fontSize="126"
-                letterSpacing="1.5"
-                initial={{ opacity: 0, y: 36 }}
+          <div className="relative z-10 flex flex-col pt-[74px]">
+            {/* Upper copy & dual CTAs (clears the floating top-bar PillNav) */}
+            <div className="flex flex-col gap-4 px-4 sm:px-6">
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.1, ease: EASE_OUT_EXPO }}
+                transition={{ duration: 0.6, delay: 0.08, ease: EASE_OUT_EXPO }}
+                className="font-display text-[58px] leading-[0.94] tracking-[0.015em] text-white drop-shadow-[0_2px_8px_rgba(11,11,15,0.28)] sm:text-[74px]"
               >
                 KNOW YOUR SCORE
-              </motion.text>
-              <motion.g
-                initial={{ opacity: 0, y: 54 }}
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.2, ease: EASE_OUT_EXPO }}
+                transition={{ duration: 0.55, delay: 0.16, ease: EASE_OUT_EXPO }}
+                className="max-w-[440px] text-[15px] leading-[1.48] font-medium text-white drop-shadow-[0_1px_4px_rgba(11,11,15,0.45)] sm:text-base"
               >
-                <motion.g
-                  animate={{ y: [8, 2, 8] }}
-                  transition={{ duration: 5.5, delay: 0.95, repeat: Infinity, ease: 'easeInOut' }}
+                Score your resume against any job description across five weighted criteria — every
+                point explained, never guessed.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.24, ease: EASE_OUT_EXPO }}
+                className="flex items-center gap-2.5 pt-1"
+              >
+                <PillButton
+                  to="/analyze"
+                  variant="secondary"
+                  size="md"
+                  className="h-[46px] flex-1 shadow-[var(--shadow-card)]"
                 >
-                  <image href="/images/hero-hand-cutout.png?v=3" width="1024" height="571" />
-                </motion.g>
-              </motion.g>
-              <motion.text
-                x="512"
-                y="210"
-                textAnchor="middle"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeWidth="2.2"
-                fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-                fontSize="126"
-                letterSpacing="1.5"
-                initial={{ opacity: 0, y: 36 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.1, ease: EASE_OUT_EXPO }}
-              >
-                KNOW YOUR SCORE
-              </motion.text>
-            </svg>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.3, ease: EASE_OUT_EXPO }}
-            className="flex flex-col gap-4"
-          >
-            <p className="text-base leading-relaxed font-semibold text-white drop-shadow-[0_2px_6px_rgba(11,11,15,0.45)]">
-              Score your resume against any job description across five weighted criteria — every
-              point explained, never guessed.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <PillButton to="/analyze" variant="secondary" size="md">
-                Analyze resume
-              </PillButton>
-              <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-3.5 py-2 font-mono-num text-xs font-bold text-white">
-                <span>
-                  <CountUpNumber value={sample.overallScore} delay={0.35} /> / 100
-                </span>
-                <span className="text-[var(--color-brand-tint)]">{sample.heroBadgeSummary}</span>
-              </div>
+                  Analyze resume
+                </PillButton>
+                <Link
+                  to={`/results?sample=${sample.id}`}
+                  className="inline-flex h-[46px] flex-1 items-center justify-center rounded-full border border-white/35 bg-white/15 px-4 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/25 active:scale-[0.97]"
+                >
+                  Try a sample
+                </Link>
+              </motion.div>
             </div>
 
-            <Link
-              to={`/results?sample=${sample.id}`}
-              className="flex items-center justify-between gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-ink)] shadow-[var(--shadow-card)] transition-transform active:scale-[0.99]"
-            >
-              <div className="min-w-0">
-                <div className="truncate text-xs font-semibold sm:text-sm">
-                  {sample.heroCaption}
-                </div>
-                <div className="truncate text-[11px] text-[var(--color-text-secondary)]">
-                  {sample.heroSummary}
-                </div>
+            {/* Bottom Visual Stage: floating score badge & penalty pill + mobile hand-holding-resumes cutout */}
+            <div className="relative mt-2 h-[320px] w-full overflow-hidden sm:h-[390px]">
+              {/* Score Callout Group (top-left of visual stage) */}
+              <div className="absolute top-3 left-4 z-10 flex flex-col items-start gap-2 sm:top-5 sm:left-6">
+                <motion.div
+                  initial={{ opacity: 0, x: -16, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  transition={{ duration: 0.55, delay: 0.3, ease: EASE_OUT_EXPO }}
+                  className="rounded-[20px] border-2 border-white bg-[var(--color-ink)] px-3.5 py-2.5 text-white shadow-[var(--shadow-overlay)]"
+                >
+                  <div className="flex items-end gap-1">
+                    <CountUpNumber
+                      value={sample.overallScore}
+                      delay={0.35}
+                      duration={0.85}
+                      className="font-mono-num text-[30px] leading-none font-bold"
+                    />
+                    <span className="font-mono-num pb-0.5 text-xs font-medium text-white/80">
+                      / 100
+                    </span>
+                  </div>
+                  <div className="font-mono-num mt-1 text-[11px] font-medium text-[var(--color-brand-tint)]">
+                    {sample.heroBadgeSummary}
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.42, ease: EASE_OUT_EXPO }}
+                  className="rounded-xl border border-[var(--color-penalty)] bg-[var(--color-penalty-soft)] px-3 py-1.5 shadow-[var(--shadow-card)]"
+                >
+                  <div className="font-mono-num text-[11px] font-bold text-[var(--color-penalty)]">
+                    {sample.heroPenaltyPill}
+                  </div>
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.5, delay: 0.6, ease: EASE_OUT_EXPO }}
+                    style={{ transformOrigin: 'left' }}
+                    className="mt-1 h-0.5 w-full rounded-full bg-[var(--color-penalty)]"
+                  />
+                </motion.div>
               </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--color-brand)]" />
-            </Link>
-          </motion.div>
-        </div>
-      </motion.div>
+
+              {/* Mobile Hand & Fanned Resumes Cutout anchored to bottom edge */}
+              <motion.div
+                initial={{ opacity: 0, y: 44 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.2, ease: EASE_OUT_EXPO }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 flex h-full items-end justify-end sm:justify-center"
+              >
+                <motion.img
+                  src="/images/hero-hand-mobile.png"
+                  alt="Hand holding resumes"
+                  animate={{ y: [6, 0, 6] }}
+                  transition={{ duration: 5.5, delay: 0.95, repeat: Infinity, ease: 'easeInOut' }}
+                  className="h-[94%] w-auto max-w-none translate-x-6 object-contain object-bottom sm:translate-x-0"
+                />
+              </motion.div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Mobile Sample Card beneath Hero */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.36, ease: EASE_OUT_EXPO }}
+        >
+          <Link
+            to={`/results?sample=${sample.id}`}
+            className="flex items-center justify-between gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 text-[var(--color-ink)] shadow-[var(--shadow-card)] transition-transform active:scale-[0.99]"
+          >
+            <div className="min-w-0">
+              <div className="truncate text-[13px] font-semibold text-[var(--color-ink)] sm:text-sm">
+                {sample.heroCaption}
+              </div>
+              <div className="mt-0.5 truncate text-xs text-[var(--color-text-secondary)]">
+                {sample.heroSummary}
+              </div>
+            </div>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
+              <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
+            </span>
+          </Link>
+        </motion.div>
+      </div>
     </section>
   )
 }
