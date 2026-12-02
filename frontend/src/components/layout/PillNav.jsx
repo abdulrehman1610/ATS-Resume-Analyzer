@@ -89,7 +89,7 @@ export default function PillNav() {
               : 'text-white/90 hover:text-white'
             : active
               ? 'font-semibold text-[var(--color-ink)]'
-              : 'text-[#3F3F46] hover:text-[var(--color-ink)]'
+              : 'text-[#18181B]/85 hover:text-[var(--color-ink)]'
         }`}
       >
         {active && (
@@ -131,7 +131,7 @@ export default function PillNav() {
             <feDisplacementMap
               in="SourceGraphic"
               in2="lensMap"
-              scale="26"
+              scale="15"
               xChannelSelector="R"
               yChannelSelector="G"
             />
