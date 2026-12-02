@@ -308,52 +308,8 @@ export default function HeroSection() {
               </motion.div>
             </div>
 
-            {/* Bottom Visual Stage: floating score badge & penalty pill + mobile hand-holding-resumes cutout */}
-            <div className="relative mt-2 h-[340px] w-full overflow-hidden sm:h-[400px]">
-              {/* Score Callout Group (top-left of visual stage) */}
-              <div className="absolute top-3 left-4 z-10 flex flex-col items-start gap-2 sm:top-5 sm:left-6">
-                <motion.div
-                  initial={{ opacity: 0, x: -16, scale: 0.96 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  transition={{ duration: 0.55, delay: 0.3, ease: EASE_OUT_EXPO }}
-                  className="rounded-[20px] border-2 border-white bg-[var(--color-ink)] px-3.5 py-2.5 text-white shadow-[var(--shadow-overlay)]"
-                >
-                  <div className="flex items-end gap-1">
-                    <CountUpNumber
-                      value={sample.overallScore}
-                      delay={0.35}
-                      duration={0.85}
-                      className="font-mono-num text-[30px] leading-none font-bold"
-                    />
-                    <span className="font-mono-num pb-0.5 text-xs font-medium text-white/80">
-                      / 100
-                    </span>
-                  </div>
-                  <div className="font-mono-num mt-1 text-[11px] font-medium text-[var(--color-brand-tint)]">
-                    {sample.heroBadgeSummary}
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, x: -14 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.42, ease: EASE_OUT_EXPO }}
-                  className="rounded-xl border border-[var(--color-penalty)] bg-[var(--color-penalty-soft)] px-3 py-1.5 shadow-[var(--shadow-card)]"
-                >
-                  <div className="font-mono-num text-[11px] font-bold text-[var(--color-penalty)]">
-                    {sample.heroPenaltyPill}
-                  </div>
-                  <motion.div
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.5, delay: 0.6, ease: EASE_OUT_EXPO }}
-                    style={{ transformOrigin: 'left' }}
-                    className="mt-1 h-0.5 w-full rounded-full bg-[var(--color-penalty)]"
-                  />
-                </motion.div>
-              </div>
-
-              {/* Mobile Hand & Fanned Resumes Cutout centered on bottom edge */}
+            {/* Bottom Visual Stage: clean centered mobile hand-holding-resumes cutout over clouds */}
+            <div className="relative mt-1 h-[290px] w-full overflow-hidden sm:h-[360px]">
               <motion.div
                 initial={{ opacity: 0, y: 44 }}
                 animate={{ opacity: 1, y: 0 }}
