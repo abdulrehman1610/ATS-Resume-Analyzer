@@ -158,7 +158,7 @@ export default function RankPage() {
       {/* Main Ranking Table + Selected Row Explanation Panel */}
       <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_360px]">
         <div className="overflow-hidden rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
-          <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-5 py-4">
             <div className="flex items-center gap-2">
               <FileCheck2 className="h-4 w-4 text-[var(--color-brand)]" />
               <h2 className="text-sm font-semibold text-[var(--color-ink)]">
@@ -173,6 +173,9 @@ export default function RankPage() {
               <ArrowUpDown className="h-3.5 w-3.5" />
               <span>Score: {sortDir === 'desc' ? 'High to low' : 'Low to high'}</span>
             </button>
+          </div>
+          <div className="border-b border-[var(--color-border)] bg-[var(--color-bg)] px-5 py-1.5 text-[11px] text-[var(--color-text-muted)] md:hidden">
+            Swipe horizontally to view all columns · tap a row for details
           </div>
 
           <div className="overflow-x-auto">

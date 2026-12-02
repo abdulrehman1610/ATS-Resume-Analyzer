@@ -165,7 +165,7 @@ export default function AnalyzePage() {
                     fileInputRef.current?.click()
                   }
                 }}
-                className={`mt-4 flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-[20px] border-2 border-dashed p-6 text-center transition-colors ${
+                className={`mt-4 flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-[20px] border-2 border-dashed p-5 text-center transition-colors sm:min-h-[220px] sm:p-6 ${
                   dragActive
                     ? 'border-[var(--color-brand)] bg-[var(--color-brand-soft)]'
                     : file
@@ -301,11 +301,22 @@ export default function AnalyzePage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-3">
-            <PillButton to="/results?sample=junior-ds" variant="secondary" size="md">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
+            <PillButton
+              to="/results?sample=junior-ds"
+              variant="secondary"
+              size="md"
+              className="w-full sm:w-auto"
+            >
               View sample report
             </PillButton>
-            <PillButton type="submit" variant="primary" size="md" disabled={isAnalyzing}>
+            <PillButton
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={isAnalyzing}
+              className="w-full sm:w-auto"
+            >
               {isAnalyzing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />

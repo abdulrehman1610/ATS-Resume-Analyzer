@@ -142,7 +142,7 @@ export default function ResultsPage() {
       {/* Score Card + 5-Component Breakdown */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
         {/* Blue Overall Score Card (never bare — always explains components + recoverable pts) */}
-        <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-[var(--color-brand)] p-7 text-white shadow-[var(--shadow-overlay)]">
+        <div className="flex flex-col justify-between gap-5 rounded-[28px] bg-[var(--color-brand)] p-5 text-white shadow-[var(--shadow-overlay)] sm:gap-6 sm:p-7">
           <div>
             <span className="font-mono-num inline-flex rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold">
               EXPLAINABLE ATS SCORE
@@ -153,7 +153,7 @@ export default function ResultsPage() {
                 value={analysis.overallScore}
                 delay={0.12}
                 duration={0.85}
-                className="font-mono-num text-6xl leading-none font-bold tracking-tight"
+                className="font-mono-num text-5xl leading-none font-bold tracking-tight sm:text-6xl"
               />
               <span className="font-mono-num text-xl font-medium text-white/80">/ 100</span>
             </div>

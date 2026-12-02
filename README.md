@@ -25,6 +25,7 @@ Explainable ATS resume analyzer that scores a resume against a job description a
 ├── design/
 │   ├── design.pen            # Pencil design system, reusable components, and app screens
 │   ├── landing-export.html   # Static desktop landing export reference
+│   ├── mobile-export.html    # Static mobile (390px) landing export reference
 │   └── images/               # Design source hero assets
 ├── docs/
 │   └── PRD.md                # Product Requirements Document & evaluation plan
