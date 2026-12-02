@@ -309,7 +309,7 @@ export default function HeroSection() {
             </div>
 
             {/* Bottom Visual Stage: floating score badge & penalty pill + mobile hand-holding-resumes cutout */}
-            <div className="relative mt-2 h-[320px] w-full overflow-hidden sm:h-[390px]">
+            <div className="relative mt-2 h-[340px] w-full overflow-hidden sm:h-[400px]">
               {/* Score Callout Group (top-left of visual stage) */}
               <div className="absolute top-3 left-4 z-10 flex flex-col items-start gap-2 sm:top-5 sm:left-6">
                 <motion.div
@@ -353,19 +353,19 @@ export default function HeroSection() {
                 </motion.div>
               </div>
 
-              {/* Mobile Hand & Fanned Resumes Cutout anchored to bottom edge */}
+              {/* Mobile Hand & Fanned Resumes Cutout centered on bottom edge */}
               <motion.div
                 initial={{ opacity: 0, y: 44 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.75, delay: 0.2, ease: EASE_OUT_EXPO }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 flex h-full items-end justify-end sm:justify-center"
+                className="pointer-events-none absolute inset-x-0 bottom-0 flex h-full items-end justify-center"
               >
                 <motion.img
                   src="/images/hero-hand-mobile.png"
                   alt="Hand holding resumes"
                   animate={{ y: [6, 0, 6] }}
                   transition={{ duration: 5.5, delay: 0.95, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-[94%] w-auto max-w-none translate-x-6 object-contain object-bottom sm:translate-x-0"
+                  className="h-full w-auto max-w-none object-contain object-bottom"
                 />
               </motion.div>
             </div>
