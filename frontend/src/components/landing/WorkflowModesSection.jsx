@@ -18,10 +18,10 @@ export default function WorkflowModesSection() {
   return (
     <section
       aria-label="Workflow and analysis modes"
-      className="grid grid-cols-1 items-center gap-10 px-2 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:px-12"
+      className="grid grid-cols-1 items-center gap-7 px-0 sm:px-4 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:px-12"
     >
       {/* Left column: overlapping 3-icon trio, heading, copy, CTA, 2 mode cards */}
-      <ScrollReveal className="flex flex-col items-start gap-6">
+      <ScrollReveal className="flex flex-col items-start gap-5 lg:gap-6">
         <div className="flex items-center -space-x-2.5" aria-hidden="true">
           {TRIO_ICONS.map(({ Icon, bg, delay }, idx) => (
             <motion.span
@@ -37,24 +37,24 @@ export default function WorkflowModesSection() {
           ))}
         </div>
 
-        <h2 className="text-3xl leading-[1.1] font-bold tracking-[-0.025em] text-[var(--color-ink)] sm:text-[44px]">
+        <h2 className="text-[34px] leading-[1.1] font-bold tracking-[-0.025em] text-[var(--color-ink)] sm:text-[42px] lg:text-[44px]">
           Upload. Analyze. Fix.
         </h2>
 
-        <p className="max-w-[500px] text-base leading-relaxed text-[var(--color-text-secondary)]">
+        <p className="max-w-[500px] text-[15px] leading-relaxed text-[var(--color-text-secondary)] sm:text-base">
           Upload a PDF or DOCX resume and paste any target job description. Inspect every matched
           skill, recoverable formatting deduction, and tailored bullet rewrite—or rank an entire
           candidate batch.
         </p>
 
-        <PillButton to="/analyze" variant="primary" size="md">
+        <PillButton to="/analyze" variant="primary" size="md" className="w-full sm:w-auto">
           Analyze my resume
         </PillButton>
 
-        <div className="grid w-full grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+        <div className="grid w-full grid-cols-1 gap-3 pt-1 sm:grid-cols-2 sm:gap-4 sm:pt-2">
           <Link
             to="/analyze"
-            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-brand)] hover:shadow-[var(--shadow-card)]"
+            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4.5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-brand)] hover:shadow-[var(--shadow-card)] sm:p-5"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-brand-soft)] text-[var(--color-brand)] transition-transform duration-200 group-hover:scale-105">
               <FileText className="h-5 w-5" />
@@ -71,7 +71,7 @@ export default function WorkflowModesSection() {
 
           <Link
             to="/rank"
-            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-brand)] hover:shadow-[var(--shadow-card)]"
+            className="group flex flex-col items-start gap-3 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4.5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-brand)] hover:shadow-[var(--shadow-card)] sm:p-5"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-brand-soft)] text-[var(--color-brand)] transition-transform duration-200 group-hover:scale-105">
               <ListOrdered className="h-5 w-5" />
@@ -91,25 +91,25 @@ export default function WorkflowModesSection() {
       {/* Right column: large soft-blue results visual + dark overlay card */}
       <ScrollReveal
         delay={0.12}
-        className="relative flex flex-col justify-between gap-6 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-brand-soft)] p-5 sm:p-7"
+        className="relative flex flex-col justify-between gap-3.5 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-brand-soft)] p-3 sm:gap-6 sm:p-7"
       >
-        <div className="rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
-            <span className="text-sm font-semibold text-[var(--color-ink)]">
+        <div className="rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] sm:p-6">
+          <div className="flex flex-col justify-between gap-1 border-b border-[var(--color-border)] pb-3.5 sm:flex-row sm:items-center sm:gap-2 sm:pb-4">
+            <span className="text-[13px] font-semibold text-[var(--color-ink)] sm:text-sm">
               Junior Data Scientist · Amina_Tariq_Resume.pdf
             </span>
-            <span className="font-mono-num text-sm font-bold text-[var(--color-brand)]">
+            <span className="font-mono-num text-[13px] font-bold text-[var(--color-brand)] sm:text-sm">
               72 / 100 · 4 fixes (+16)
             </span>
           </div>
 
-          <div className="mt-5 flex flex-col gap-4">
+          <div className="mt-4 flex flex-col gap-3.5 sm:mt-5 sm:gap-4">
             <ScoreBreakdownRow label="Skills match" score={26} max={35} tone="brand" />
             <ScoreBreakdownRow label="Semantic relevance" score={18} max={25} tone="brand" />
             <ScoreBreakdownRow label="ATS format compliance" score={13} max={20} tone="penalty" />
           </div>
 
-          <div className="mt-5">
+          <div className="mt-4 sm:mt-5">
             <FixRow
               points={5}
               title="Convert two-column skills table to a single list"
