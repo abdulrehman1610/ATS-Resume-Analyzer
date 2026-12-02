@@ -107,7 +107,11 @@ export default function PillNav() {
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-50">
+    <header
+      className={`pointer-events-none fixed inset-x-0 z-50 transition-all duration-300 ${
+        isHeroDocked ? 'top-5 lg:top-3' : 'top-3'
+      }`}
+    >
       {/* Hidden SVG Optical Curved-Meniscus Lens Filter */}
       <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden">
         <defs>
@@ -146,7 +150,7 @@ export default function PillNav() {
           aria-label="Primary navigation"
           className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full pl-4 pr-2 transition-all duration-300 ease-out sm:pl-5 sm:pr-2.5 lg:grid lg:h-[52px] lg:grid-cols-[1fr_auto_1fr] ${
             isHeroDocked
-              ? 'liquid-glass-bar liquid-glass-docked-desktop lg:overflow-visible lg:px-6'
+              ? 'liquid-glass-bar liquid-glass-docked-desktop mx-2 px-3 sm:mx-3 lg:mx-0 lg:overflow-visible lg:px-6'
               : 'liquid-glass-bar lg:mx-4 lg:pl-5 lg:pr-2'
           }`}
         >
@@ -170,10 +174,18 @@ export default function PillNav() {
           {/* Center Zone: Brand Logo */}
           <Link
             to="/"
-            className="group relative z-10 flex items-center gap-2 text-[13px] font-bold tracking-[-0.01em] text-[var(--color-ink)] xl:text-sm"
+            className={`group relative z-10 flex items-center gap-2 text-[13px] font-bold tracking-[-0.01em] transition-colors xl:text-sm ${
+              isHeroDocked ? 'text-white lg:text-[var(--color-ink)]' : 'text-[var(--color-ink)]'
+            }`}
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-brand)] text-white shadow-[0_2px_8px_rgba(37,99,235,0.3)] transition-transform duration-200 group-hover:scale-105">
-              <FileCheck className="h-3.5 w-3.5" strokeWidth={2.3} />
+            <span
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] transition-transform duration-200 group-hover:scale-105 lg:h-6 lg:w-6 lg:rounded-[6px] ${
+                isHeroDocked
+                  ? 'bg-white text-[var(--color-brand)] shadow-[0_2px_8px_rgba(11,11,15,0.16)] lg:bg-[var(--color-brand)] lg:text-white'
+                  : 'bg-[var(--color-brand)] text-white shadow-[0_2px_8px_rgba(37,99,235,0.3)]'
+              }`}
+            >
+              <FileCheck className="h-4 w-4 lg:h-3.5 lg:w-3.5" strokeWidth={2.3} />
             </span>
             <span className="whitespace-nowrap">ATS Resume Analyzer</span>
           </Link>
@@ -195,7 +207,11 @@ export default function PillNav() {
           <button
             type="button"
             onClick={() => setOpenOnPath(menuOpen ? null : pathname)}
-            className="liquid-glass-droplet relative z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--color-ink)] transition-transform active:scale-95 lg:hidden"
+            className={`relative z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-transform active:scale-95 lg:hidden ${
+              isHeroDocked
+                ? 'liquid-glass-droplet-hero text-white'
+                : 'liquid-glass-droplet text-[var(--color-ink)]'
+            }`}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
           >

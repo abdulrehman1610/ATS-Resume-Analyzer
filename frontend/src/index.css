@@ -80,20 +80,18 @@
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-/* On mobile (< 1024px) when at top of Home, keep glass bar; on desktop (>= 1024px), completely vanish bar chrome */
-@media (min-width: 1024px) {
-  .liquid-glass-docked-desktop {
-    background: transparent !important;
-    background-image: none !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
+/* When docked at top of Home (both mobile and desktop), hide bar chrome so Hero Top Bar feels seamless */
+.liquid-glass-docked-desktop {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 
-  .liquid-glass-docked-desktop::before {
-    display: none !important;
-  }
+.liquid-glass-docked-desktop::before {
+  display: none !important;
 }
 
 .liquid-glass-droplet {
