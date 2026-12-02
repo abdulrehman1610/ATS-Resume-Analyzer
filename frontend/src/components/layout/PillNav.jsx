@@ -146,7 +146,7 @@ export default function PillNav() {
           aria-label="Primary navigation"
           className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full pl-4 pr-2 transition-all duration-300 ease-out sm:pl-5 sm:pr-2.5 lg:grid lg:h-[52px] lg:grid-cols-[1fr_auto_1fr] ${
             isHeroDocked
-              ? 'liquid-glass-bar lg:overflow-visible lg:px-6 lg:!border-transparent lg:!bg-transparent lg:!shadow-none lg:![backdrop-filter:none] lg:before:hidden'
+              ? 'liquid-glass-bar liquid-glass-docked-desktop lg:overflow-visible lg:px-6'
               : 'liquid-glass-bar lg:mx-4 lg:pl-5 lg:pr-2'
           }`}
         >
