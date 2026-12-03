@@ -85,7 +85,7 @@ export default function HeroSection() {
               />
             </motion.g>
 
-            {/* Layer 2: Solid white display headline behind hand & resumes */}
+            {/* Layer 2: Solid white display headline behind hand & resumes — scales from small to actual size */}
             <motion.g style={{ x: textX, y: textY }}>
               <motion.text
                 x="696"
@@ -95,26 +95,33 @@ export default function HeroSection() {
                 fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
                 fontSize="182"
                 letterSpacing="1.5"
-                initial={{ opacity: 0, y: 46 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.72, delay: 0.12, ease: EASE_OUT_EXPO }}
+                initial={{ opacity: 0, scale: 0.38 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  scale: { duration: 1.0, delay: 0.08, ease: EASE_OUT_EXPO },
+                  opacity: { duration: 0.3, delay: 0.08, ease: 'easeOut' },
+                }}
               >
                 KNOW YOUR SCORE
               </motion.text>
             </motion.g>
 
-            {/* Layer 3: Foreground cutout of hand holding fanned resumes — rises in, then gently floats */}
+            {/* Layer 3: Foreground cutout of hand holding fanned resumes — rises from bottom edge, then gently floats */}
             <motion.g style={{ x: handX, y: handY }}>
               <motion.g
-                initial={{ opacity: 0, y: 74 }}
+                initial={{ opacity: 0, y: 680 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: 0.22, ease: EASE_OUT_EXPO }}
+                transition={{
+                  y: { duration: 1.15, delay: 0.14, ease: EASE_OUT_EXPO },
+                  opacity: { duration: 0.25, delay: 0.14, ease: 'easeOut' },
+                }}
               >
                 <motion.g
+                  initial={{ y: 12 }}
                   animate={{ y: [12, 4, 12] }}
                   transition={{
                     duration: 5.8,
-                    delay: 1.05,
+                    delay: 1.3,
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
@@ -137,16 +144,19 @@ export default function HeroSection() {
                 x="696"
                 y="292"
                 textAnchor="middle"
-                fill="none"
+                fill="transparent"
                 stroke="#FFFFFF"
                 strokeWidth="2.4"
                 strokeLinejoin="round"
                 fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
                 fontSize="182"
                 letterSpacing="1.5"
-                initial={{ opacity: 0, y: 46 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.72, delay: 0.12, ease: EASE_OUT_EXPO }}
+                initial={{ opacity: 0, scale: 0.38 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  scale: { duration: 1.0, delay: 0.08, ease: EASE_OUT_EXPO },
+                  opacity: { duration: 0.3, delay: 0.08, ease: 'easeOut' },
+                }}
               >
                 KNOW YOUR SCORE
               </motion.text>
@@ -267,10 +277,13 @@ export default function HeroSection() {
             {/* Upper copy & dual CTAs (clears the floating top-bar PillNav) */}
             <div className="flex flex-col gap-4 px-4 sm:px-6">
               <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.08, ease: EASE_OUT_EXPO }}
-                className="font-display text-[58px] leading-[0.94] tracking-[0.015em] text-white drop-shadow-[0_2px_8px_rgba(11,11,15,0.28)] sm:text-[74px]"
+                initial={{ opacity: 0, scale: 0.42 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  scale: { duration: 0.95, delay: 0.08, ease: EASE_OUT_EXPO },
+                  opacity: { duration: 0.28, delay: 0.08, ease: 'easeOut' },
+                }}
+                className="origin-left font-display text-[58px] leading-[0.94] tracking-[0.015em] text-white drop-shadow-[0_2px_8px_rgba(11,11,15,0.28)] sm:text-[74px]"
               >
                 KNOW YOUR SCORE
               </motion.h1>
@@ -308,19 +321,23 @@ export default function HeroSection() {
               </motion.div>
             </div>
 
-            {/* Bottom Visual Stage: clean centered mobile hand-holding-resumes cutout over clouds */}
+            {/* Bottom Visual Stage: clean centered mobile hand-holding-resumes cutout rising from bottom */}
             <div className="relative mt-1 h-[290px] w-full overflow-hidden sm:h-[360px]">
               <motion.div
-                initial={{ opacity: 0, y: 44 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.2, ease: EASE_OUT_EXPO }}
+                initial={{ opacity: 0, y: '100%' }}
+                animate={{ opacity: 1, y: '0%' }}
+                transition={{
+                  y: { duration: 1.08, delay: 0.16, ease: EASE_OUT_EXPO },
+                  opacity: { duration: 0.24, delay: 0.16, ease: 'easeOut' },
+                }}
                 className="pointer-events-none absolute inset-x-0 bottom-0 flex h-full items-end justify-center"
               >
                 <motion.img
                   src="/images/hero-hand-mobile.png"
                   alt="Hand holding resumes"
+                  initial={{ y: 6 }}
                   animate={{ y: [6, 0, 6] }}
-                  transition={{ duration: 5.5, delay: 0.95, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: 5.5, delay: 1.25, repeat: Infinity, ease: 'easeInOut' }}
                   className="h-full w-auto max-w-none object-contain object-bottom"
                 />
               </motion.div>
