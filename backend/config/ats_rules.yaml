@@ -1,1 +1,83 @@
-# Deterministic ATS format rules, severities, penalties, and dynamic page limits (populated in Chunk 1)
+# ==============================================================================
+# ATS Resume Analyzer — Deterministic ATS Format Compliance Rules (9 Rules)
+# Starts from max_format_score (20) and subtracts triggered penalties (floor 0).
+# ==============================================================================
+
+max_format_score: 20
+
+thresholds:
+  scanned_min_chars_per_page: 80
+  header_zone_ratio: 0.08
+  footer_zone_ratio: 0.08
+  docx_words_per_page: 525
+  multi_column_min_paired_rows: 3
+  unusual_symbol_threshold: 8
+  max_distinct_fonts: 5
+  required_core_sections:
+    - "experience"
+    - "education"
+    - "skills"
+
+rules:
+  scanned_pdf:
+    label: "Scanned or image-only PDF detected"
+    severity: "critical"
+    penalty: 15
+    detail: "Almost no selectable text was found in this PDF. Commercial ATS parsers cannot read flattened images."
+    fix_hint: "Re-export your resume directly from Word, Google Docs, or LaTeX as a text-selectable PDF."
+
+  multi_column:
+    label: "Multi-column layout detected"
+    severity: "high"
+    penalty: 5
+    detail: "Side-by-side columns can scramble reading order when flattened left-to-right by legacy ATS extractors."
+    fix_hint: "Convert multi-column sections into a clean single-column linear layout."
+
+  tables_used:
+    label: "Content placed inside layout tables"
+    severity: "high"
+    penalty: 5
+    detail: "Text inside table cells is frequently skipped or merged out of sequence by automated parsers."
+    fix_hint: "Replace layout tables with standard headings, tab stops, and bullet lists."
+
+  header_footer_contact:
+    label: "Contact info placed inside running header/footer"
+    severity: "medium"
+    penalty: 3
+    detail: "Some ATS extractors ignore PDF/DOCX running headers and footers, losing your email or phone number."
+    fix_hint: "Move your email, phone, and LinkedIn URL into the main document body at the top of page 1."
+
+  missing_sections:
+    label: "Missing or non-standard core section headings"
+    severity: "medium"
+    penalty: 3
+    detail: "Core sections (Experience, Education, Skills) were missing or used creative non-standard titles."
+    fix_hint: "Use standard section headings: Summary, Experience, Education, Skills, and Projects."
+
+  missing_contact_links:
+    label: "Missing email, phone, or LinkedIn URL"
+    severity: "medium"
+    penalty: 2
+    detail: "One or more core contact identifiers (email, phone number, or LinkedIn URL) were not detected in body text."
+    fix_hint: "Include a clear email address, phone number, and LinkedIn profile link in the top body section."
+
+  inconsistent_dates:
+    label: "Inconsistent date formats across roles"
+    severity: "low"
+    penalty: 2
+    detail: "Work history mixes incompatible date styles (for example, MM/YYYY alongside Month YYYY or year-only)."
+    fix_hint: "Standardize all employment dates to a single format such as 'Jan 2023 - Present'."
+
+  unusual_fonts_icons:
+    label: "Unusual fonts or excessive decorative icons/symbols"
+    severity: "low"
+    penalty: 2
+    detail: "Excessive decorative glyphs, private-use icon fonts, or too many font families can produce garbled characters."
+    fix_hint: "Stick to 1-2 standard ATS-safe fonts (Calibri, Arial, Inter, Georgia) and remove icon glyphs."
+
+  page_length_exceeded:
+    label: "Resume length exceeds target role page limit"
+    severity: "low"
+    penalty: 2
+    detail: "Page count exceeds the recommended dynamic page limit for the target job description experience level."
+    fix_hint: "Trim low-impact bullets so your resume fits within the recommended page budget for this role."

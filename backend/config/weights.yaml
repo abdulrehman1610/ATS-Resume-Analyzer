@@ -1,1 +1,126 @@
-# Rubric weights, embedding model name, and JD seniority tier config (populated in Chunk 1)
+# ==============================================================================
+# ATS Resume Analyzer — Scoring Rubric, Embedding Model & Seniority Tiers
+# Swap embedding_model in one line (e.g. "sentence-transformers/all-MiniLM-L6-v2"
+# for ~80 MB low-RAM deployments, or "BAAI/bge-small-en-v1.5" for best accuracy).
+# ==============================================================================
+
+embedding_model: "BAAI/bge-small-en-v1.5"
+
+# 100-point explainable rubric (validated at startup to sum strictly to 100)
+rubric:
+  skills: 35
+  semantic: 25
+  format: 20
+  experience: 15
+  education: 5
+
+# Skill coverage layer (Stage 4)
+skills_matching:
+  required_share: 0.75
+  preferred_share: 0.25
+  partial_match_threshold: 0.80
+  partial_match_credit: 0.50
+
+# Semantic + lexical hybrid relevance layer (Stage 4)
+semantic_matching:
+  embedding_weight: 0.70
+  lexical_weight: 0.30
+  experience_projects_weight: 0.70
+  summary_skills_weight: 0.30
+  cosine_floor: 0.25
+  cosine_ceiling: 0.85
+
+# Experience & title fit split (sums to rubric.experience = 15)
+experience_matching:
+  years_points: 10
+  title_points: 5
+
+# 3-Priority Dynamic JD Experience & Page-Length Resolver
+jd_seniority:
+  # Priority 1: Exact numeric years found in JD -> max_pages mapping
+  exact_years_page_limits:
+    - max_years: 2.0
+      max_pages: 1
+      tier_label: "entry_junior"
+    - max_years: 9.99
+      max_pages: 2
+      tier_label: "mid_level"
+    - max_years: 99.0
+      max_pages: 3
+      tier_label: "senior_principal"
+
+  # Priority 2: Seniority keyword tiers when exact years are omitted in JD
+  tiers:
+    - name: "internship"
+      years_required: 0.0
+      max_pages: 1
+      keywords:
+        - "internship"
+        - "intern"
+        - "trainee"
+        - "fellow"
+        - "apprentice"
+    - name: "fresher"
+      years_required: 0.0
+      max_pages: 1
+      keywords:
+        - "fresher"
+        - "fresh graduate"
+        - "fresh grad"
+        - "entry-level"
+        - "entry level"
+        - "new graduate"
+        - "new grad"
+        - "graduate engineer"
+        - "graduate developer"
+    - name: "junior"
+      years_required: 1.0
+      max_pages: 1
+      keywords:
+        - "junior"
+        - "jr."
+        - "jr "
+        - "associate"
+    - name: "mid_entry"
+      years_required: 2.0
+      max_pages: 2
+      keywords:
+        - "mid-entry"
+        - "mid entry"
+        - "early career"
+    - name: "mid_level"
+      years_required: 3.0
+      max_pages: 2
+      keywords:
+        - "mid-level"
+        - "mid level"
+        - "intermediate"
+        - "specialist"
+        - "engineer ii"
+        - "developer ii"
+    - name: "principal"
+      years_required: 10.0
+      max_pages: 3
+      keywords:
+        - "principal"
+        - "architect"
+        - "director"
+        - "head of"
+        - "chief"
+        - "vp of"
+    - name: "senior"
+      years_required: 6.0
+      max_pages: 2
+      keywords:
+        - "senior"
+        - "sr."
+        - "sr "
+        - "lead"
+        - "staff"
+        - "manager"
+
+  # Priority 3: Fallback when neither exact years nor tier keywords appear
+  fallback:
+    years_required: 0.0
+    max_pages: 2
+    tier_label: "unspecified"
