@@ -9,6 +9,7 @@ import pytest
 from docx import Document
 
 from app.parsing import docx as docx_parser
+from app.parsing import layout as layout_inspector
 from app.parsing import pdf as pdf_parser
 
 
@@ -246,3 +247,104 @@ def test_parse_docx_rejects_empty_and_corrupt_bytes() -> None:
 
     with pytest.raises(ValueError, match="Invalid or corrupted DOCX"):
         docx_parser.parse_docx(b"not-a-valid-docx")
+
+
+# ---------------------------------------------------------------------------
+# Layout Risk Inspector Tests (Commit 6)
+# ---------------------------------------------------------------------------
+def test_layout_detects_multi_column_pdf_and_repairs_reading_order() -> None:
+    # Left sidebar (x=40) + right main column (x=300) overlapping on 4 vertical rows
+    pdf_bytes = _make_text_pdf(
+        [
+            [
+                (40, 120, "SKILLS"),
+                (40, 145, "Python, SQL, Pandas"),
+                (40, 170, "PostgreSQL, Docker"),
+                (40, 195, "EDUCATION"),
+                (40, 220, "BS Computer Science"),
+                (300, 120, "EXPERIENCE"),
+                (300, 145, "Data Analyst - Built automated ETL pipelines"),
+                (300, 170, "Trained churn classifiers with scikit-learn"),
+                (300, 195, "PROJECTS"),
+                (300, 220, "ATS Resume Analyzer with FastAPI and NLP"),
+            ]
+        ]
+    )
+
+    parsed = layout_inspector.parse_document(pdf_bytes, filename="two_col.pdf")
+
+    assert parsed.layout.is_multi_column is True
+    assert parsed.layout.multi_column_pages == [1]
+    # Left column items appear together before right column items in repaired text
+    assert parsed.raw_text.index("BS Computer Science") < parsed.raw_text.index("EXPERIENCE")
+
+
+def test_layout_does_not_flag_single_column_pdf_with_right_aligned_dates() -> None:
+    pdf_bytes = _make_text_pdf(
+        [
+            [
+                (50, 120, "EXPERIENCE"),
+                (50, 150, "Backend Engineer — Acme Labs"),
+                (455, 150, "Jan 2023 - Present"),
+                (50, 180, "Junior Developer — Beta Soft"),
+                (455, 180, "Jun 2021 - Dec 2022"),
+                (50, 210, "Software Intern — Gamma Tech"),
+                (455, 210, "Jan 2021 - May 2021"),
+                (50, 240, "Teaching Assistant — Superior University"),
+                (455, 240, "Sep 2020 - Dec 2020"),
+            ]
+        ]
+    )
+
+    parsed = layout_inspector.parse_document(pdf_bytes, filename="clean_single_col.pdf")
+
+    assert parsed.layout.is_multi_column is False
+    assert parsed.layout.multi_column_pages == []
+
+
+def test_layout_flags_scanned_image_only_pdf() -> None:
+    pdf_bytes = _make_image_only_pdf()
+    parsed = layout_inspector.parse_document(pdf_bytes, filename="scanned_resume.pdf")
+
+    assert parsed.layout.is_scanned is True
+
+
+def test_layout_flags_pdf_contact_trapped_in_running_header() -> None:
+    # y=28 is inside the top 8% header zone (842 * 0.08 = 67.36)
+    pdf_bytes = _make_text_pdf(
+        [
+            [
+                (50, 28, "amina@example.com | +92-300-1234567 | linkedin.com/in/amina"),
+                (50, 120, "Amina Tariq"),
+                (50, 150, "EXPERIENCE"),
+                (50, 180, "Data Analyst Intern building Python dashboards and SQL reports."),
+            ]
+        ]
+    )
+
+    parsed = layout_inspector.parse_document(pdf_bytes, filename="header_contact.pdf")
+
+    assert parsed.layout.contacts.email_in_header_footer is True
+    assert parsed.layout.contacts.email_in_body is False
+    assert parsed.layout.contacts.contact_trapped_in_header_footer is True
+    assert "amina@example.com" in parsed.layout.contacts.emails_found
+
+
+def test_layout_flags_docx_contact_trapped_in_header_and_decorative_icons() -> None:
+    doc = Document()
+    doc.sections[0].header.paragraphs[0].text = "ali@example.com | linkedin.com/in/aliraza"
+    doc.add_paragraph("Ali Raza")
+    doc.add_paragraph("\ue001 \ue002 \ue003 \u2605 \u2605 \u2605 \u2714 \u2714 \u2714 SKILLS")
+    doc.add_paragraph("Python, FastAPI, Docker, PostgreSQL")
+
+    parsed = layout_inspector.parse_document(_docx_to_bytes(doc), filename="icons_header.docx")
+
+    assert parsed.layout.contacts.contact_trapped_in_header_footer is True
+    assert parsed.layout.contacts.linkedin_in_header_footer is True
+    assert parsed.layout.contacts.linkedin_in_body is False
+    assert parsed.layout.unusual_symbol_count >= 9
+
+
+def test_parse_document_rejects_unsupported_extension() -> None:
+    with pytest.raises(ValueError, match="Unsupported file format"):
+        layout_inspector.parse_document(b"hello", filename="resume.txt")
