@@ -1,0 +1,1 @@
+# Python dependencies for ATS Resume Analyzer backend (populated in Chunk 1)
