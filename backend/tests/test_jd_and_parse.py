@@ -1,6 +1,13 @@
 """Unit tests for Stage 3B dynamic JD analysis and POST /api/v1/parse endpoint."""
 
+import io
+
+import pymupdf
+from docx import Document
+from fastapi.testclient import TestClient
+
 from app.extraction.jd import analyze_job_description
+from app.main import app
 
 
 def test_jd_splits_required_and_preferred_sections_and_extracts_title_and_degree() -> None:
@@ -141,3 +148,118 @@ def test_jd_priority_3_fallback_when_no_years_or_tier_mentioned() -> None:
     assert req.seniority_tier == "unspecified"
     assert req.years_required == 0.0
     assert req.max_pages == 2
+
+
+# ---------------------------------------------------------------------------
+# POST /api/v1/parse Endpoint Tests (Commit 15)
+# ---------------------------------------------------------------------------
+def _build_sample_pdf_bytes() -> bytes:
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    lines = [
+        (50, 90, "Amina Tariq"),
+        (50, 110, "amina@example.com | +92-300-1234567 | linkedin.com/in/aminatariq"),
+        (50, 150, "EXPERIENCE"),
+        (50, 170, "Data Analyst — Insight Labs (Jan 2024 - Jun 2025)"),
+        (50, 190, "- Built Python and SQL pipelines with Pandas and sklearn."),
+        (50, 230, "EDUCATION"),
+        (50, 250, "BS Computer Science — Superior University (2020 - 2024)"),
+        (50, 290, "SKILLS"),
+        (50, 310, "Python, SQL, Pandas, sklearn, PostgreSQL, Git"),
+    ]
+    for x, y, text in lines:
+        page.insert_text((x, y), text, fontsize=11, fontname="helv")
+    raw = doc.tobytes()
+    doc.close()
+    return raw
+
+
+def _build_sample_docx_bytes() -> bytes:
+    doc = Document()
+    doc.add_paragraph("Ali Raza")
+    doc.add_paragraph("ali@example.com | +92-300-9876543")
+    doc.add_paragraph("EXPERIENCE")
+    doc.add_paragraph("Backend Developer — SoftLab (Jan 2023 - Dec 2024)")
+    doc.add_paragraph("- Shipped FastAPI services with Docker and PostgreSQL.")
+    doc.add_paragraph("EDUCATION")
+    doc.add_paragraph("BSSE — Superior University (2019 - 2023)")
+    doc.add_paragraph("SKILLS")
+    doc.add_paragraph("Python, FastAPI, Docker, Postgres")
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+def test_parse_endpoint_parses_pdf_and_optional_jd() -> None:
+    pdf_bytes = _build_sample_pdf_bytes()
+    jd_text = (
+        "Junior Data Scientist requiring 2+ years of experience.\n"
+        "Required: Python, SQL, Docker.\n"
+        "Preferred: AWS, Tableau."
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/parse",
+            files={"resume": ("amina_cv.pdf", pdf_bytes, "application/pdf")},
+            data={"job_description": jd_text},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["parsed"]["file_type"] == "pdf"
+    assert body["parsed"]["page_count"] == 1
+    assert set(body["sections"]["sections"].keys()) >= {"experience", "education", "skills"}
+    assert "scikit-learn" in body["entities"]["skills"]
+    assert body["entities"]["years_of_experience"] == 1.5
+    assert body["entities"]["most_recent_title"] == "Data Analyst"
+    assert body["entities"]["highest_degree"] == "BS Computer Science"
+    assert body["jd"]["years_required"] == 2.0
+    assert body["jd"]["max_pages"] == 1
+    assert "Docker" in body["jd"]["required_skills"]
+    assert "AWS" in body["jd"]["preferred_skills"]
+
+
+def test_parse_endpoint_parses_docx_without_jd() -> None:
+    docx_bytes = _build_sample_docx_bytes()
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/parse",
+            files={
+                "resume": (
+                    "ali_cv.docx",
+                    docx_bytes,
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                )
+            },
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["parsed"]["file_type"] == "docx"
+    assert "PostgreSQL" in body["entities"]["skills"]
+    assert "FastAPI" in body["entities"]["skills"]
+    assert body["entities"]["highest_degree"] == "BS Software Engineering"
+    assert body["jd"] is None
+
+
+def test_parse_endpoint_rejects_invalid_extension_corrupt_and_oversized_files() -> None:
+    with TestClient(app) as client:
+        bad_ext = client.post(
+            "/api/v1/parse",
+            files={"resume": ("notes.txt", b"hello world", "text/plain")},
+        )
+        assert bad_ext.status_code == 400
+
+        corrupt_pdf = client.post(
+            "/api/v1/parse",
+            files={"resume": ("broken.pdf", b"not-a-pdf", "application/pdf")},
+        )
+        assert corrupt_pdf.status_code == 400
+
+        oversized = client.post(
+            "/api/v1/parse",
+            files={"resume": ("huge.pdf", b"0" * (5 * 1024 * 1024 + 10), "application/pdf")},
+        )
+        assert oversized.status_code == 413

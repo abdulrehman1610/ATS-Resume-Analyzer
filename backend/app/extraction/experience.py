@@ -76,7 +76,7 @@ _EXPLICIT_YEARS_RE = re.compile(
 )
 
 _BULLET_PREFIX_RE = re.compile(r"^(?:[\u2022\u2023\u25e6\u2043\u25aa\u25b8\u25ba\-\*\–\—•·]+)\s+")
-_HEADER_SPLIT_RE = re.compile(r"\s+(?:—|–|-|\||@|\bat\b)\s+", re.IGNORECASE)
+_HEADER_SPLIT_RE = re.compile(r"\s+(?:—|–|-|\||·|•|@|\bat\b)\s+", re.IGNORECASE)
 
 
 def _parse_single_point(

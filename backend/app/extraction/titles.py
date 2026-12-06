@@ -177,7 +177,7 @@ def extract_titles(
             stripped = line.strip()
             if not stripped or _BULLET_RE.match(stripped):
                 continue
-            head = re.split(r"\s+(?:—|–|-|\||@|\bat\b)\s+", stripped, maxsplit=1)[0]
+            head = re.split(r"\s+(?:—|–|-|\||·|•|@|\bat\b)\s+", stripped, maxsplit=1)[0]
             candidate = _clean_title_candidate(head)
             if _looks_like_job_title(candidate):
                 key = candidate.lower()
