@@ -1,6 +1,10 @@
 """Unit tests for Stage 3A resume entity extraction (skills, experience, titles, education)."""
 
+from datetime import date
+
+from app.extraction.experience import extract_experience
 from app.extraction.skills import extract_skills, load_skill_taxonomy
+from app.sections.detector import detect_sections
 
 
 def test_skill_taxonomy_has_500_plus_unique_skills_and_aliases() -> None:
@@ -92,3 +96,86 @@ def test_extract_skills_handles_empty_text() -> None:
     skills, aliases = extract_skills("   ")
     assert skills == []
     assert aliases == {}
+
+
+# ---------------------------------------------------------------------------
+# Experience Date Range & Overlap Merging Tests (Commit 11)
+# ---------------------------------------------------------------------------
+def test_extract_experience_computes_exact_years_and_ignores_education_dates() -> None:
+    resume = """
+Amina Tariq
+
+EXPERIENCE
+Data Analyst — Insight Labs (Jan 2023 - Jun 2024)
+- Automated SQL ETL jobs across 12 tables.
+- Built churn classifier in Python.
+
+EDUCATION
+BS Computer Science — Superior University (Sep 2018 - Jun 2022)
+"""
+    sections = detect_sections(resume)
+    years, entries, styles = extract_experience(sections, reference_date=date(2026, 6, 15))
+
+    # Jan 2023 -> Jun 2024 inclusive = 18 months = 1.5 years; Education 2018-2022 must be ignored
+    assert years == 1.5
+    assert len(entries) == 1
+    assert entries[0].title == "Data Analyst"
+    assert entries[0].company == "Insight Labs"
+    assert len(entries[0].bullets) == 2
+    assert styles == ["month_year"]
+
+
+def test_extract_experience_merges_overlapping_concurrent_roles() -> None:
+    resume = """
+Ali Raza
+
+EXPERIENCE
+Backend Developer — Acme Corp (Jan 2023 - Dec 2023)
+- Maintained FastAPI microservices.
+
+Freelance Python Consultant — Self-Employed (Jun 2023 - Dec 2023)
+- Delivered analytics dashboards.
+"""
+    sections = detect_sections(resume)
+    years, entries, _ = extract_experience(sections, reference_date=date(2026, 6, 15))
+
+    # Overlapping Jun-Dec 2023 must NOT be double counted -> 12 months = 1.0 year
+    assert years == 1.0
+    assert len(entries) == 2
+
+
+def test_extract_experience_handles_present_and_mixed_date_styles() -> None:
+    resume = """
+Sara Khan
+
+EXPERIENCE
+Senior ML Engineer — Beta AI (Jan 2025 - Present)
+- Shipped embedding search service.
+
+ML Intern — Alpha Tech (01/2024 - 06/2024)
+- Cleaned training data.
+"""
+    sections = detect_sections(resume)
+    years, entries, styles = extract_experience(sections, reference_date=date(2026, 6, 15))
+
+    # Jan 2025..Jun 2026 = 18 months + Jan 2024..Jun 2024 = 6 months -> 24 months = 2.0 years
+    assert years == 2.0
+    assert entries[0].is_current is True
+    assert set(styles) == {"month_year", "numeric_slash"}
+
+
+def test_extract_experience_falls_back_to_explicit_summary_years() -> None:
+    resume = """
+Bilal Ahmed
+
+SUMMARY
+Software engineer with 3.5+ years of backend development experience in Python and Go.
+
+EXPERIENCE
+Worked on REST APIs and cloud deployments.
+"""
+    sections = detect_sections(resume)
+    years, entries, _ = extract_experience(sections, reference_date=date(2026, 6, 15))
+
+    assert years == 3.5
+    assert entries == []
