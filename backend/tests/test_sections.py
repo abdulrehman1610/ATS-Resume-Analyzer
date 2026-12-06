@@ -134,3 +134,93 @@ def test_detect_sections_accepts_parsed_document_directly() -> None:
     assert result.header_block == "Bilal Ahmed"
     assert result.section_order == ["experience", "skills"]
     assert result.sections["experience"].bullets == ["Built ML models"]
+
+
+# ---------------------------------------------------------------------------
+# RapidFuzz Fuzzy Headings & Missing/Non-Standard Section Flags (Commit 8)
+# ---------------------------------------------------------------------------
+def test_detect_sections_fuzzy_matches_typos_and_reordered_headings() -> None:
+    resume_text = """
+Amina Tariq
+amina@example.com
+
+Work & Professional Experience
+Data Analyst Intern — Built ETL jobs in Python.
+
+Educaton
+BS Computer Science — Superior University
+
+Techincal Skills
+Python, SQL, Pandas, Docker
+
+Certifications and Licenses
+AWS Cloud Practitioner
+"""
+
+    result = detect_sections(resume_text)
+
+    assert result.section_order == ["experience", "education", "skills", "certifications"]
+    assert result.sections["experience"].match_type == "fuzzy"
+    assert result.sections["experience"].match_score >= 85.0
+    assert result.sections["education"].match_type == "fuzzy"
+    assert result.sections["skills"].match_type == "fuzzy"
+    assert result.missing_core_sections == []
+
+
+def test_detect_sections_flags_creative_non_standard_headings() -> None:
+    resume_text = """
+AMINA TARIQ
+amina@example.com
+
+My Journey
+Worked as a Junior Data Analyst building Python scripts.
+
+WHAT I KNOW
+Python, SQL, Pandas
+
+Education
+BS Computer Science
+"""
+
+    result = detect_sections(resume_text)
+
+    assert "My Journey" in result.non_standard_headings
+    assert "WHAT I KNOW" in result.non_standard_headings
+    # Candidate ALL-CAPS name on line 0 must NOT be flagged as non-standard heading
+    assert "AMINA TARIQ" not in result.non_standard_headings
+    assert "experience" in result.missing_core_sections
+    assert "skills" in result.missing_core_sections
+    assert "education" not in result.missing_core_sections
+
+
+def test_detect_sections_reports_missing_core_sections() -> None:
+    resume_text = """
+Ali Raza
+SUMMARY
+Backend software engineer with Python experience.
+PROJECTS
+Built a resume parser API.
+"""
+
+    result = detect_sections(resume_text)
+
+    assert result.missing_core_sections == ["experience", "education", "skills"]
+
+
+def test_detect_sections_does_not_flag_comma_lists_as_non_standard_headings() -> None:
+    resume_text = """
+Sara Khan
+sara@example.com
+
+SKILLS
+PYTHON, SQL, DOCKER, FASTAPI
+EXPERIENCE
+Backend Developer — Tech Co
+EDUCATION
+BS Computer Science
+"""
+
+    result = detect_sections(resume_text)
+
+    assert result.non_standard_headings == []
+    assert result.missing_core_sections == []
