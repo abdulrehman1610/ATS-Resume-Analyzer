@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import re
 
+from app.core.config import get_weights_config
 from app.extraction.education import extract_education_from_text
 from app.extraction.skills import extract_skills
-from app.models.schemas import JDRequirements
+from app.models.schemas import JDRequirements, SenioritySource
 
 _PREFERRED_HEADING_RE = re.compile(
     r"^\s*(?:preferred|nice[\s-]+to[\s-]+have|good[\s-]+to[\s-]+have|bonus|desired|"
@@ -148,17 +149,149 @@ def split_jd_required_preferred_skills(
     return req_skills, pref_skills, all_skills
 
 
+_EXACT_YEARS_PATTERNS: list[re.Pattern[str]] = [
+    # Ranges: '2-4 years', '0–2 yrs', '3 to 5 years' -> take minimum floor
+    re.compile(
+        r"(?<!\w)(?P<min>\d+(?:\.\d+)?)\s*(?:-|–|—|\bto\b)\s*\d+(?:\.\d+)?\+?\s*(?:years?|yrs?)\b"
+        r"(?!\s+(?:degree|bachelor|bs|ba|university|program|ago|old))",
+        re.IGNORECASE,
+    ),
+    # Explicit lower-bound or count: '5+ years', 'at least 2 years', 'minimum of 3 years'
+    re.compile(
+        r"(?:(?:minimum(?:\s+of)?|at\s+least|over|more\s+than)\s+)?(?P<min>\d+(?:\.\d+)?)\+?\s*(?:years?|yrs?)\b"
+        r"(?:\s+of)?(?:\s+[a-zA-Z0-9/+\-]+){0,4}\s+(?:experience|exp\b|hands-on|background|in\s+)",
+        re.IGNORECASE,
+    ),
+    # Explicit plus suffix: '5+ years'
+    re.compile(
+        r"(?<!\w)(?P<min>\d+(?:\.\d+)?)\+\s*(?:years?|yrs?)\b"
+        r"(?!\s+(?:degree|bachelor|ago|old))",
+        re.IGNORECASE,
+    ),
+]
+
+_DEGREE_YEAR_CONTEXT_RE = re.compile(
+    r"\b\d+\s*[- ]?years?\s+(?:degree|bachelor|undergraduate|university|college|program|ago|old)\b",
+    re.IGNORECASE,
+)
+
+_REPORTING_LINE_RE = re.compile(
+    r"\b(?:report(?:ing)?\s+to|mentored\s+by|guided\s+by|supervised\s+by|"
+    r"work(?:ing)?\s+(?:closely\s+)?with\s+(?:our\s+)?(?:senior|lead|principal)|"
+    r"collaborate\s+with\s+(?:our\s+)?(?:senior|lead|principal))[^.\n]*",
+    re.IGNORECASE,
+)
+
+
+def _extract_exact_years_from_jd(jd_text: str) -> float | None:
+    """Priority 1: Extract exact minimum required years of experience from a JD."""
+    working = _DEGREE_YEAR_CONTEXT_RE.sub(" ", jd_text)
+    candidates: list[float] = []
+
+    for pattern in _EXACT_YEARS_PATTERNS:
+        spans_to_mask: list[tuple[int, int]] = []
+        for match in pattern.finditer(working):
+            try:
+                val = float(match.group("min"))
+            except (TypeError, ValueError):
+                continue
+            if 0.0 <= val <= 30.0:
+                candidates.append(val)
+                spans_to_mask.append(match.span())
+        # Mask matched range spans so '2-3 years' is not re-matched as standalone '3 years'
+        if spans_to_mask:
+            chars = list(working)
+            for start, end in spans_to_mask:
+                for i in range(start, end):
+                    chars[i] = " "
+            working = "".join(chars)
+
+    if not candidates:
+        return None
+    # When multiple requirements exist (e.g. '5+ years overall' and '2+ years Docker'),
+    # the highest minimum floor governs overall role seniority.
+    return round(max(candidates), 2)
+
+
+def _match_tier_keywords(text: str) -> tuple[str, float, int] | None:
+    """Match configured seniority tier keywords using word boundaries."""
+    if not text or not text.strip():
+        return None
+
+    seniority_cfg = get_weights_config().jd_seniority
+    lower = text.lower()
+
+    for tier in seniority_cfg.tiers:
+        for kw in tier.keywords:
+            kw_clean = kw.strip().lower()
+            if not kw_clean:
+                continue
+            pattern = re.compile(rf"(?<!\w){re.escape(kw_clean)}(?!\w)")
+            if pattern.search(lower):
+                return tier.name, tier.years_required, tier.max_pages
+    return None
+
+
+def resolve_jd_seniority(
+    jd_text: str,
+    target_title: str = "",
+) -> tuple[float, int, str, SenioritySource]:
+    """Resolve (years_required, max_pages, seniority_tier, seniority_source) in 3 priorities.
+
+    1. Exact numeric years in JD -> mapped max_pages from weights.yaml
+    2. Seniority tier keywords (title checked before body, ignoring reporting lines)
+    3. Configured fallback (0.0 yrs, 2 pages)
+    """
+    seniority_cfg = get_weights_config().jd_seniority
+
+    # Priority 1: Exact years mentioned in JD
+    exact_years = _extract_exact_years_from_jd(jd_text)
+    if exact_years is not None:
+        max_pages = seniority_cfg.fallback.max_pages
+        tier_label = "mid_level"
+        for bucket in sorted(seniority_cfg.exact_years_page_limits, key=lambda b: b.max_years):
+            if exact_years <= bucket.max_years:
+                max_pages = bucket.max_pages
+                tier_label = bucket.tier_label
+                break
+        return exact_years, max_pages, tier_label, "exact_years"
+
+    # Priority 2: Seniority tier keyword (check title first to avoid 'mentored by senior engineers')
+    title_hit = _match_tier_keywords(target_title)
+    if title_hit is not None:
+        tier_name, years_req, max_pages = title_hit
+        return years_req, max_pages, tier_name, "tier_keyword"
+
+    sanitized_body = _REPORTING_LINE_RE.sub(" ", jd_text)
+    body_hit = _match_tier_keywords(sanitized_body)
+    if body_hit is not None:
+        tier_name, years_req, max_pages = body_hit
+        return years_req, max_pages, tier_name, "tier_keyword"
+
+    # Priority 3: Fallback
+    fb = seniority_cfg.fallback
+    return fb.years_required, fb.max_pages, fb.tier_label, "fallback"
+
+
 def analyze_job_description(jd_text: str) -> JDRequirements:
-    """Extract structured skills, target title, and degree requirements from a JD."""
+    """Extract structured skills, target title, degree, and dynamic seniority tier from a JD."""
     target_title = extract_jd_target_title(jd_text)
     required_skills, preferred_skills, all_skills = split_jd_required_preferred_skills(jd_text)
     _, required_degree, required_degree_rank = extract_education_from_text(jd_text)
+    years_required, max_pages, seniority_tier, seniority_source = resolve_jd_seniority(
+        jd_text,
+        target_title=target_title,
+    )
 
     return JDRequirements(
         target_title=target_title,
         required_skills=required_skills,
         preferred_skills=preferred_skills,
         all_skills=all_skills,
+        years_required=years_required,
+        max_pages=max_pages,
+        seniority_tier=seniority_tier,
+        seniority_source=seniority_source,
         required_degree=required_degree,
         required_degree_rank=required_degree_rank,
     )
