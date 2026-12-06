@@ -2,8 +2,10 @@
 
 from datetime import date
 
+from app.extraction.education import extract_education, extract_education_from_text
 from app.extraction.experience import extract_experience
 from app.extraction.skills import extract_skills, load_skill_taxonomy
+from app.extraction.titles import compute_title_similarity, extract_titles
 from app.sections.detector import detect_sections
 
 
@@ -179,3 +181,81 @@ Worked on REST APIs and cloud deployments.
 
     assert years == 3.5
     assert entries == []
+
+
+# ---------------------------------------------------------------------------
+# Job Title & Education Extraction Tests (Commit 12)
+# ---------------------------------------------------------------------------
+def test_extract_titles_selects_most_recent_role_and_scores_similarity() -> None:
+    resume = """
+Amina Tariq
+Junior Data Scientist | Lahore
+
+EXPERIENCE
+Data Analyst Intern — Insight Labs (Jan 2024 - Jun 2024)
+- Cleaned weekly datasets in SQL.
+
+Junior Data Scientist — Vision AI (Jul 2024 - Present)
+- Deployed scikit-learn churn prediction models.
+"""
+    sections = detect_sections(resume)
+    _, entries, _ = extract_experience(sections, reference_date=date(2026, 6, 15))
+    titles, most_recent = extract_titles(sections, entries)
+
+    assert most_recent == "Junior Data Scientist"
+    assert "Data Analyst Intern" in titles
+
+    exact_sim, _ = compute_title_similarity(titles, "Junior Data Scientist")
+    assert exact_sim >= 0.9
+
+    related_sim, note = compute_title_similarity(["Data Analyst Intern"], "Junior Data Scientist")
+    assert related_sim >= 0.65
+    assert "close match" in note or "strong match" in note
+
+
+def test_extract_titles_falls_back_to_header_headline_when_no_experience() -> None:
+    resume = """
+Usman Ali
+Backend Python Developer | Lahore
+usman@example.com
+
+EDUCATION
+BS Computer Science — Superior University
+"""
+    sections = detect_sections(resume)
+    titles, most_recent = extract_titles(sections, [])
+
+    assert most_recent == "Backend Python Developer"
+    assert titles == ["Backend Python Developer"]
+
+
+def test_extract_education_ranks_degrees_and_parses_local_abbreviations() -> None:
+    resume = """
+Sara Khan
+
+EDUCATION
+MS Data Science — LUMS (2023 - 2025)
+BSCS — Superior University (2019 - 2023)
+"""
+    sections = detect_sections(resume)
+    entries, highest, rank = extract_education(sections)
+
+    assert rank == 3
+    assert highest == "MS Data Science"
+    assert len(entries) == 2
+    assert entries[1].degree_rank == 2
+    assert entries[1].field_of_study == "Computer Science"
+
+
+def test_extract_education_from_jd_text_detects_bachelors_and_phd() -> None:
+    _, highest_bs, rank_bs = extract_education_from_text(
+        "Requirements: BS in Computer Science, Data Science, or related field."
+    )
+    assert rank_bs == 2
+    assert "BS" in highest_bs
+
+    _, highest_phd, rank_phd = extract_education_from_text(
+        "Preferred: Ph.D. in Artificial Intelligence or Machine Learning."
+    )
+    assert rank_phd == 4
+    assert highest_phd == "PhD Artificial Intelligence"
