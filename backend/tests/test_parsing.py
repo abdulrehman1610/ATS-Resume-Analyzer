@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import io
+
 import pymupdf
 import pytest
+from docx import Document
 
+from app.parsing import docx as docx_parser
 from app.parsing import pdf as pdf_parser
 
 
@@ -161,3 +165,84 @@ def test_parse_pdf_rejects_empty_and_corrupt_bytes() -> None:
 
     with pytest.raises(ValueError, match="Invalid or corrupted PDF"):
         pdf_parser.parse_pdf(b"not-a-valid-pdf-stream")
+
+
+# ---------------------------------------------------------------------------
+# DOCX Parser Tests (Commit 5)
+# ---------------------------------------------------------------------------
+def _docx_to_bytes(doc: Document) -> bytes:
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+def test_parse_docx_extracts_body_paragraphs_and_header_footer() -> None:
+    doc = Document()
+    doc.sections[0].header.paragraphs[0].text = "ali.raza@example.com | +92-300-5551234"
+    doc.sections[0].footer.paragraphs[0].text = "Confidential Resume"
+    doc.add_paragraph("Ali Raza")
+    doc.add_paragraph("EXPERIENCE")
+    doc.add_paragraph("Backend Engineer - Built FastAPI APIs with Python and PostgreSQL.")
+    doc.add_paragraph("SKILLS")
+    doc.add_paragraph("Python, FastAPI, SQL, Docker, Git")
+
+    parsed = docx_parser.parse_docx(_docx_to_bytes(doc), filename="ali_cv.docx")
+
+    assert parsed.file_type == "docx"
+    assert parsed.parser_used == "python-docx"
+    assert parsed.page_count == 1
+    assert parsed.layout.has_tables is False
+    assert "FastAPI" in parsed.raw_text
+    assert "ali.raza@example.com" in parsed.layout.header_footer_text
+    assert "ali.raza@example.com" not in parsed.raw_text
+
+
+def test_parse_docx_detects_tables_and_preserves_cell_text() -> None:
+    doc = Document()
+    doc.add_paragraph("SKILLS")
+    table = doc.add_table(rows=2, cols=2)
+    table.cell(0, 0).text = "Languages"
+    table.cell(0, 1).text = "Python, SQL"
+    table.cell(1, 0).text = "Frameworks"
+    table.cell(1, 1).text = "FastAPI, React"
+
+    parsed = docx_parser.parse_docx(_docx_to_bytes(doc), filename="table_cv.docx")
+
+    assert parsed.layout.has_tables is True
+    assert parsed.layout.table_count == 1
+    assert "Python, SQL" in parsed.raw_text
+    assert "FastAPI, React" in parsed.raw_text
+
+
+def test_parse_docx_counts_explicit_page_breaks() -> None:
+    doc = Document()
+    doc.add_paragraph("Page 1 Experience: Built distributed ETL pipelines.")
+    doc.add_page_break()
+    doc.add_paragraph("Page 2 Projects: Built ATS Resume Analyzer.")
+
+    parsed = docx_parser.parse_docx(_docx_to_bytes(doc), filename="two_page.docx")
+
+    assert parsed.page_count == 2
+    assert parsed.page_count_estimated is False
+
+
+def test_parse_docx_estimates_pages_from_word_count_when_no_breaks() -> None:
+    doc = Document()
+    # ~1200 words -> ceil(1200 / 525) == 3 pages
+    chunk = "Python FastAPI Docker PostgreSQL analytics pipeline engineering delivery " * 30
+    for _ in range(5):
+        doc.add_paragraph(chunk)
+
+    parsed = docx_parser.parse_docx(_docx_to_bytes(doc), filename="long_cv.docx")
+
+    assert parsed.word_count >= 1100
+    assert parsed.page_count == 3
+    assert parsed.page_count_estimated is True
+
+
+def test_parse_docx_rejects_empty_and_corrupt_bytes() -> None:
+    with pytest.raises(ValueError, match="empty"):
+        docx_parser.parse_docx(b"")
+
+    with pytest.raises(ValueError, match="Invalid or corrupted DOCX"):
+        docx_parser.parse_docx(b"not-a-valid-docx")
