@@ -1,5 +1,11 @@
 """Unit tests for Stage 7 rule-based suggestions and multi-LLM bullet rewriter."""
 
+import json
+
+import httpx
+import pytest
+
+from app.core.config import EnvSettings
 from app.models.schemas import (
     ATSFormatReport,
     EducationBreakdown,
@@ -12,6 +18,7 @@ from app.models.schemas import (
     SkillsBreakdown,
 )
 from app.sections.detector import detect_sections
+from app.suggestions.llm_rewriter import call_llm_provider, rewrite_weak_bullets
 from app.suggestions.rules import find_weak_bullets, generate_rule_suggestions
 
 
@@ -118,3 +125,88 @@ Senior Backend Engineer
     suggestions, warnings = generate_rule_suggestions(sections, breakdown, ats_report, jd)
     assert suggestions == []
     assert warnings == []
+
+
+# ---------------------------------------------------------------------------
+# Multi-Provider LLM Rewriter Adapter Tests (Commit 23)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    ("provider", "expected_host", "mock_payload"),
+    [
+        (
+            "groq",
+            "api.groq.com",
+            {"choices": [{"message": {"content": "Developed a Python churn prediction model for the analytics team."}}]},
+        ),
+        (
+            "openai",
+            "api.openai.com",
+            {"choices": [{"message": {"content": "Built a Python churn prediction model for internal reporting."}}]},
+        ),
+        (
+            "gemini",
+            "generativelanguage.googleapis.com",
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {"text": "Engineered a Python churn classifier supporting weekly analytics."}
+                            ]
+                        }
+                    }
+                ]
+            },
+        ),
+        (
+            "anthropic",
+            "api.anthropic.com",
+            {"content": [{"type": "text", "text": "Implemented a Python churn prediction pipeline for analytics."}]},
+        ),
+    ],
+)
+def test_llm_rewriter_supports_all_four_providers(
+    provider: str,
+    expected_host: str,
+    mock_payload: dict,
+) -> None:
+    captured_requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured_requests.append(request)
+        return httpx.Response(200, content=json.dumps(mock_payload))
+
+    resume = """
+EXPERIENCE
+Data Analyst Intern
+- Worked on churn prediction model using Python.
+"""
+    sections = detect_sections(resume)
+    env = EnvSettings(
+        llm_provider=provider,
+        groq_api_key="test-groq-key",
+        gemini_api_key="test-gemini-key",
+        openai_api_key="test-openai-key",
+        anthropic_api_key="test-anthropic-key",
+    )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as mock_client:
+        rewrites = rewrite_weak_bullets(
+            sections=sections,
+            resume_skills=["Python", "SQL"],
+            target_title="Junior Data Scientist",
+            env=env,
+            http_client=mock_client,
+        )
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].url.host == expected_host
+    assert len(rewrites) == 1
+    assert rewrites[0].provider == provider
+    assert rewrites[0].before == "Worked on churn prediction model using Python."
+    assert "Python" in rewrites[0].after
+
+
+def test_call_llm_provider_rejects_unknown_provider() -> None:
+    with pytest.raises(ValueError, match="Unsupported LLM provider"):
+        call_llm_provider("unknown_llm", "key", "model", "sys", "user")
