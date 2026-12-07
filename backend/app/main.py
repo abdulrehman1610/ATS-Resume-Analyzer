@@ -1,5 +1,6 @@
 """FastAPI entry point, CORS setup, and startup lifecycle."""
 
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -12,14 +13,17 @@ from app.core.config import (
     get_env_settings,
     get_weights_config,
 )
+from app.matching.semantic import preload_embedder
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Validate YAML configs on startup so misconfiguration fails fast."""
+    """Validate YAML configs on startup and optionally preload the embedding model."""
     get_env_settings()
     get_weights_config()
     get_ats_rules_config()
+    if os.getenv("PRELOAD_EMBEDDING_MODEL", "").strip().lower() in {"1", "true", "yes"}:
+        preload_embedder()
     yield
 
 
