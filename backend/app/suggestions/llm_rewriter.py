@@ -120,7 +120,7 @@ def call_llm_provider(
     system_prompt: str,
     user_prompt: str,
     http_client: httpx.Client | None = None,
-    timeout: float = 8.0,
+    timeout: float = 12.0,
 ) -> str:
     """Call Groq, Gemini, OpenAI, or Anthropic REST APIs and return rewritten text."""
     norm = provider.strip().lower()
@@ -141,7 +141,7 @@ def call_llm_provider(
                 json={
                     "model": model,
                     "temperature": 0.2,
-                    "max_tokens": 120,
+                    "max_tokens": 512,
                     "messages": [
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt},
@@ -150,7 +150,7 @@ def call_llm_provider(
             )
             response.raise_for_status()
             data = response.json()
-            raw = data["choices"][0]["message"]["content"]
+            raw = data["choices"][0]["message"].get("content") or ""
             return _clean_llm_output(str(raw))
 
         if norm == "gemini":
@@ -164,12 +164,14 @@ def call_llm_provider(
                 json={
                     "systemInstruction": {"parts": [{"text": system_prompt}]},
                     "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-                    "generationConfig": {"temperature": 0.2, "maxOutputTokens": 120},
+                    "generationConfig": {"temperature": 0.2, "maxOutputTokens": 512},
                 },
             )
             response.raise_for_status()
             data = response.json()
-            raw = data["candidates"][0]["content"]["parts"][0]["text"]
+            parts = data["candidates"][0]["content"].get("parts", [])
+            visible = [p.get("text", "") for p in parts if not p.get("thought") and p.get("text")]
+            raw = " ".join(visible)
             return _clean_llm_output(str(raw))
 
         # Anthropic Messages API
@@ -182,7 +184,7 @@ def call_llm_provider(
             },
             json={
                 "model": model,
-                "max_tokens": 120,
+                "max_tokens": 512,
                 "temperature": 0.2,
                 "system": system_prompt,
                 "messages": [{"role": "user", "content": user_prompt}],
