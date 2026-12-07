@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 
+from app.ats.checker import check_ats_format
 from app.core.config import (
     get_active_embedding_model,
     get_env_settings,
@@ -14,17 +17,34 @@ from app.extraction.experience import extract_experience
 from app.extraction.jd import analyze_job_description
 from app.extraction.skills import extract_skills
 from app.extraction.titles import extract_titles
+from app.matching.coverage import run_hybrid_matching
 from app.models.schemas import (
+    ATSFormatReport,
+    AnalyzeResponse,
     HealthResponse,
+    JDRequirements,
+    ParsedDocument,
     ParseResponse,
     ResumeEntities,
+    ResumePreview,
+    ResumePreviewBullet,
+    ResumePreviewEducation,
+    ResumePreviewExperience,
+    ResumePreviewHeaderNote,
+    ResumePreviewSkill,
+    ScoreBreakdown,
+    SectionDetectionResult,
 )
 from app.parsing.layout import parse_document
+from app.scoring.scorer import compute_score
 from app.sections.detector import detect_sections
+from app.suggestions.llm_rewriter import rewrite_weak_bullets
+from app.suggestions.rules import find_weak_bullets, generate_rule_suggestions
 
 router = APIRouter()
 
 _ALLOWED_EXTENSIONS = (".pdf", ".docx")
+_YEAR_RANGE_RE = re.compile(r"(?:19|20)\d{2}(?:\s*[-–—]\s*(?:present|current|(?:19|20)\d{2}))?", re.IGNORECASE)
 
 
 async def _read_validated_resume(upload: UploadFile) -> tuple[bytes, str]:
@@ -105,6 +125,167 @@ def _run_parse_pipeline(
     )
 
 
+def _build_resume_preview(
+    parsed: ParsedDocument,
+    sections: SectionDetectionResult,
+    entities: ResumeEntities,
+    breakdown: ScoreBreakdown,
+    ats_report: ATSFormatReport,
+) -> ResumePreview:
+    """Assemble structured ResumePreview matching frontend PaperResumeSheet.jsx."""
+    header_lines = [ln.strip() for ln in sections.header_block.splitlines() if ln.strip()]
+    candidate_name = "Candidate Resume"
+    for line in header_lines[:2]:
+        if "@" not in line and "http" not in line.lower() and len(line.split()) <= 5:
+            candidate_name = line
+            break
+
+    headline = entities.most_recent_title or (
+        header_lines[1] if len(header_lines) > 1 and "@" not in header_lines[1] else "Applicant Profile"
+    )
+    location = parsed.filename
+
+    # Highlight header-trapped contact penalty directly on PaperResumeSheet
+    header_note: ResumePreviewHeaderNote | None = None
+    for issue in ats_report.issues:
+        if issue.rule_id == "header_footer_contact":
+            header_note = ResumePreviewHeaderNote(
+                penalty=f"-{issue.penalty}",
+                label=issue.rule,
+            )
+            break
+
+    summary_sec = sections.sections.get("summary")
+    summary_text = (
+        summary_sec.text.strip()[:420]
+        if summary_sec and summary_sec.text.strip()
+        else f"Parsed {parsed.word_count} words across {parsed.page_count} page(s) ({parsed.file_type.upper()})."
+    )
+
+    matched_lower = {s.lower() for s in breakdown.skills.matched}
+    preview_skills = [
+        ResumePreviewSkill(name=skill, matched=(skill.lower() in matched_lower))
+        for skill in entities.skills[:24]
+    ]
+
+    weak_map = {
+        bullet.lower(): (
+            "Weak verb — strengthen starter"
+            if "weak_verb" in reasons
+            else "Add verified outcome/scope"
+        )
+        for _, bullet, reasons in find_weak_bullets(sections, max_items=6)
+    }
+
+    preview_experience: list[ResumePreviewExperience] = []
+    for entry in entities.experience_entries[:4]:
+        preview_bullets = [
+            ResumePreviewBullet(text=b, annotation=weak_map.get(b.lower()))
+            for b in entry.bullets[:4]
+        ]
+        preview_experience.append(
+            ResumePreviewExperience(
+                title=entry.title or "Experience Role",
+                company=entry.company or "Organization",
+                dates=entry.raw_date_range,
+                bullets=preview_bullets,
+            )
+        )
+
+    if not preview_experience:
+        exp_sec = sections.sections.get("experience")
+        if exp_sec and exp_sec.bullets:
+            preview_experience.append(
+                ResumePreviewExperience(
+                    title=entities.most_recent_title or "Experience",
+                    company="",
+                    dates="",
+                    bullets=[
+                        ResumePreviewBullet(text=b, annotation=weak_map.get(b.lower()))
+                        for b in exp_sec.bullets[:4]
+                    ],
+                )
+            )
+
+    # Education preview object
+    if entities.education_entries:
+        top_edu = entities.education_entries[0]
+        year_match = _YEAR_RANGE_RE.search(top_edu.raw_text)
+        year_str = year_match.group(0) if year_match else ""
+        inst_parts = re.split(r"\s+(?:—|–|-|\||·)\s+", top_edu.raw_text)
+        institution = inst_parts[1].strip() if len(inst_parts) > 1 else top_edu.raw_text
+        if year_str:
+            institution = institution.replace(f"({year_str})", "").replace(year_str, "").strip(" -–—|,()")
+        preview_edu = ResumePreviewEducation(
+            degree=entities.highest_degree or top_edu.degree_level,
+            institution=institution,
+            year=year_str,
+        )
+    else:
+        preview_edu = ResumePreviewEducation(
+            degree=entities.highest_degree or "No degree detected",
+            institution="",
+            year="",
+        )
+
+    return ResumePreview(
+        candidateName=candidate_name,
+        headline=headline,
+        location=location,
+        headerNote=header_note,
+        summary=summary_text,
+        skills=preview_skills,
+        experience=preview_experience,
+        education=preview_edu,
+    )
+
+
+def _run_full_analysis_pipeline(
+    data: bytes,
+    filename: str,
+    job_description: str,
+    include_rewrites: bool = True,
+) -> AnalyzeResponse:
+    """Execute Stages 1-7 end-to-end and return a typed AnalyzeResponse."""
+    parse_result = _run_parse_pipeline(data, filename, job_description=job_description)
+    parsed = parse_result.parsed
+    sections = parse_result.sections
+    entities = parse_result.entities
+    jd: JDRequirements = parse_result.jd or analyze_job_description(job_description)
+
+    match_result = run_hybrid_matching(
+        sections=sections,
+        raw_text=parsed.raw_text,
+        resume_skills=entities.skills,
+        jd=jd,
+        jd_text=job_description,
+    )
+    ats_report = check_ats_format(parsed, sections, entities=entities, jd=jd)
+    overall_score, breakdown = compute_score(entities, jd, match_result, ats_report)
+    suggestions, warnings = generate_rule_suggestions(sections, breakdown, ats_report, jd)
+
+    rewrites = (
+        rewrite_weak_bullets(
+            sections=sections,
+            resume_skills=entities.skills,
+            target_title=jd.target_title,
+        )
+        if include_rewrites
+        else []
+    )
+
+    preview = _build_resume_preview(parsed, sections, entities, breakdown, ats_report)
+
+    return AnalyzeResponse(
+        overall_score=overall_score,
+        breakdown=breakdown,
+        suggestions=suggestions,
+        warnings=warnings,
+        rewrites=rewrites,
+        resume_preview=preview,
+    )
+
+
 @router.get("/health", response_model=HealthResponse, tags=["Health"])
 def health_check() -> HealthResponse:
     """Return service readiness, active embedding model, and LLM provider status."""
@@ -131,3 +312,27 @@ async def parse_resume_endpoint(
     """Parse an uploaded PDF/DOCX resume in memory and return text, layout, sections, and entities."""
     data, filename = await _read_validated_resume(resume)
     return _run_parse_pipeline(data, filename, job_description=job_description)
+
+
+@router.post("/api/v1/analyze", response_model=AnalyzeResponse, tags=["Analysis"])
+async def analyze_resume_endpoint(
+    resume: UploadFile = File(...),
+    job_description: str = Form(...),
+    include_rewrites: bool = Form(default=True),
+) -> AnalyzeResponse:
+    """Run the full 7-stage explainable ATS analysis pipeline on a single resume + JD."""
+    jd_clean = job_description.strip()
+    if len(jd_clean) < 20:
+        await resume.close()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please provide a job description with at least 20 characters.",
+        )
+
+    data, filename = await _read_validated_resume(resume)
+    return _run_full_analysis_pipeline(
+        data=data,
+        filename=filename,
+        job_description=jd_clean,
+        include_rewrites=include_rewrites,
+    )

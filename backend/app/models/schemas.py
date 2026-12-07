@@ -327,11 +327,22 @@ class ResumePreviewSkill(BaseModel):
     matched: bool
 
 
+class ResumePreviewBullet(BaseModel):
+    text: str
+    annotation: str | None = None
+
+
 class ResumePreviewExperience(BaseModel):
-    role: str
+    title: str
     company: str = ""
     dates: str = ""
-    bullets: list[str] = Field(default_factory=list)
+    bullets: list[ResumePreviewBullet] = Field(default_factory=list)
+
+
+class ResumePreviewEducation(BaseModel):
+    degree: str = ""
+    institution: str = ""
+    year: str = ""
 
 
 class ResumePreview(BaseModel):
@@ -344,7 +355,7 @@ class ResumePreview(BaseModel):
     summary: str = ""
     skills: list[ResumePreviewSkill] = Field(default_factory=list)
     experience: list[ResumePreviewExperience] = Field(default_factory=list)
-    education: str = ""
+    education: ResumePreviewEducation = Field(default_factory=ResumePreviewEducation)
 
 
 class AnalyzeResponse(BaseModel):
