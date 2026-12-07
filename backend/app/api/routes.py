@@ -25,6 +25,9 @@ from app.models.schemas import (
     JDRequirements,
     ParsedDocument,
     ParseResponse,
+    RankCandidateBreakdown,
+    RankCandidateItem,
+    RankResponse,
     ResumeEntities,
     ResumePreview,
     ResumePreviewBullet,
@@ -44,6 +47,7 @@ from app.suggestions.rules import find_weak_bullets, generate_rule_suggestions
 router = APIRouter()
 
 _ALLOWED_EXTENSIONS = (".pdf", ".docx")
+_MAX_BATCH_RESUMES = 25
 _YEAR_RANGE_RE = re.compile(r"(?:19|20)\d{2}(?:\s*[-–—]\s*(?:present|current|(?:19|20)\d{2}))?", re.IGNORECASE)
 
 
@@ -336,3 +340,101 @@ async def analyze_resume_endpoint(
         job_description=jd_clean,
         include_rewrites=include_rewrites,
     )
+
+
+@router.post("/api/v1/rank", response_model=RankResponse, tags=["Ranking"])
+async def rank_resumes_endpoint(
+    resumes: list[UploadFile] = File(...),
+    job_description: str = Form(...),
+) -> RankResponse:
+    """Batch-score and rank multiple PDF/DOCX resumes in memory against one job description."""
+    jd_clean = job_description.strip()
+    if len(jd_clean) < 20:
+        for upload in resumes:
+            await upload.close()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please provide a job description with at least 20 characters.",
+        )
+
+    if not resumes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Upload at least one PDF or DOCX resume to rank.",
+        )
+
+    if len(resumes) > _MAX_BATCH_RESUMES:
+        for upload in resumes:
+            await upload.close()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Batch limit exceeded: upload at most {_MAX_BATCH_RESUMES} resumes at once.",
+        )
+
+    # Read and validate all files in memory first so partial errors fail fast
+    validated_files: list[tuple[bytes, str]] = []
+    for upload in resumes:
+        validated_files.append(await _read_validated_resume(upload))
+
+    jd = analyze_job_description(jd_clean)
+    required_total = len(jd.required_skills)
+
+    scored_rows: list[RankCandidateItem] = []
+    for data, filename in validated_files:
+        analysis = _run_full_analysis_pipeline(
+            data=data,
+            filename=filename,
+            job_description=jd_clean,
+            include_rewrites=False,
+        )
+        bd = analysis.breakdown
+        missing_req = bd.skills.missing_required
+        required_matched = max(0, required_total - len(missing_req))
+
+        top_gap = (
+            f"Missing required: {', '.join(missing_req[:2])}"
+            if missing_req
+            else "No required skill gaps"
+        )
+        format_issues_count = len(bd.format.issues)
+        format_summary = (
+            "Clean single-column layout"
+            if format_issues_count == 0
+            else f"{format_issues_count} issue(s): {bd.format.issues[0].rule}"
+        )
+        top_fix = (
+            f"+{analysis.suggestions[0].points_recoverable} pts — {analysis.suggestions[0].text}"
+            if analysis.suggestions
+            else "Strong ATS alignment across all criteria"
+        )
+
+        scored_rows.append(
+            RankCandidateItem(
+                rank=0,
+                fileName=filename,
+                score=analysis.overall_score,
+                requiredMatched=required_matched,
+                requiredTotal=required_total,
+                topGap=top_gap,
+                formatIssues=format_issues_count,
+                formatSummary=format_summary,
+                breakdown=RankCandidateBreakdown(
+                    skills=bd.skills.score,
+                    semantic=bd.semantic.score,
+                    experience=bd.experience.score,
+                    education=bd.education.score,
+                    format=bd.format.score,
+                ),
+                topFix=top_fix,
+            )
+        )
+
+    scored_rows.sort(
+        key=lambda item: (-item.score, -item.requiredMatched, item.fileName.lower())
+    )
+    ranked = [
+        item.model_copy(update={"rank": idx})
+        for idx, item in enumerate(scored_rows, start=1)
+    ]
+
+    return RankResponse(mode="api", candidates=ranked)

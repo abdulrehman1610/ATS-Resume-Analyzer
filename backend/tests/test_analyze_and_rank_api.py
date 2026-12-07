@@ -166,3 +166,104 @@ def test_analyze_endpoint_respects_include_rewrites_false_and_validates_jd() -> 
             data={"job_description": "too short"},
         )
         assert short_jd.status_code == 400
+
+
+# ---------------------------------------------------------------------------
+# POST /api/v1/rank Batch Endpoint Tests (Commit 26)
+# ---------------------------------------------------------------------------
+def test_rank_endpoint_sorts_multiple_candidates_accurately() -> None:
+    strong_pdf = _make_resume_pdf(
+        [
+            "Amina Tariq",
+            "amina@example.com | +92-300-1234567 | linkedin.com/in/amina",
+            "SUMMARY",
+            "Junior Data Scientist experienced in Python, SQL, Pandas, scikit-learn, and Docker.",
+            "EXPERIENCE",
+            "Junior Data Scientist - Insight Labs (Jan 2024 - Jun 2026)",
+            "- Built churn prediction models with Python, Pandas, NumPy, scikit-learn, and Docker.",
+            "- Deployed PostgreSQL analytics pipelines and MLflow tracking on AWS with Tableau.",
+            "EDUCATION",
+            "BS Computer Science - Superior University (2020 - 2024)",
+            "SKILLS",
+            "Python, SQL, Pandas, NumPy, scikit-learn, PostgreSQL, Git, Docker, Tableau, AWS, MLflow",
+        ]
+    )
+    mid_pdf = _make_resume_pdf(
+        [
+            "Bilal Khan",
+            "bilal@example.com | +92-300-2223333",
+            "EXPERIENCE",
+            "Data Analyst - Retail Co (Jan 2025 - Dec 2025)",
+            "- Wrote SQL queries and built Python Pandas reports.",
+            "EDUCATION",
+            "BS Computer Science - Superior University (2020 - 2024)",
+            "SKILLS",
+            "Python, SQL, Pandas, Git",
+        ]
+    )
+    weak_pdf = _make_resume_pdf(
+        [
+            "Zain Chef",
+            "zain@example.com",
+            "EXPERIENCE",
+            "Pastry Chef - Artisan Bakery (Jan 2023 - Dec 2024)",
+            "- Baked artisan sourdough bread and French pastries for catering orders.",
+            "SKILLS",
+            "Baking, Menu Planning, Inventory",
+        ]
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/rank",
+            files=[
+                ("resumes", ("weak_chef.pdf", weak_pdf, "application/pdf")),
+                ("resumes", ("strong_ds.pdf", strong_pdf, "application/pdf")),
+                ("resumes", ("mid_analyst.pdf", mid_pdf, "application/pdf")),
+            ],
+            data={"job_description": SAMPLE_JD},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["mode"] == "api"
+    candidates = body["candidates"]
+    assert len(candidates) == 3
+
+    # Must be ranked strictly descending by score
+    assert [c["rank"] for c in candidates] == [1, 2, 3]
+    assert candidates[0]["fileName"] == "strong_ds.pdf"
+    assert candidates[1]["fileName"] == "mid_analyst.pdf"
+    assert candidates[2]["fileName"] == "weak_chef.pdf"
+    assert candidates[0]["score"] > candidates[1]["score"] > candidates[2]["score"]
+    assert candidates[0]["requiredMatched"] == candidates[0]["requiredTotal"]
+    assert candidates[0]["topGap"] == "No required skill gaps"
+    assert "Missing required:" in candidates[1]["topGap"]
+
+    for cand in candidates:
+        b = cand["breakdown"]
+        assert cand["score"] == (
+            b["skills"] + b["semantic"] + b["experience"] + b["education"] + b["format"]
+        )
+
+
+def test_rank_endpoint_rejects_short_jd_and_invalid_file_in_batch() -> None:
+    pdf_bytes = _make_resume_pdf(["Ali", "SKILLS", "Python"])
+
+    with TestClient(app) as client:
+        short_jd = client.post(
+            "/api/v1/rank",
+            files=[("resumes", ("ali.pdf", pdf_bytes, "application/pdf"))],
+            data={"job_description": "short"},
+        )
+        assert short_jd.status_code == 400
+
+        bad_ext = client.post(
+            "/api/v1/rank",
+            files=[
+                ("resumes", ("ali.pdf", pdf_bytes, "application/pdf")),
+                ("resumes", ("bad.txt", b"plain text", "text/plain")),
+            ],
+            data={"job_description": SAMPLE_JD},
+        )
+        assert bad_ext.status_code == 400
