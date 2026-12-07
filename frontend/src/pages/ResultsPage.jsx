@@ -32,6 +32,20 @@ function resolveAnalysis(locationState, sampleParam) {
   return getSampleById('junior-ds')
 }
 
+function verdictFor(score) {
+  if (score >= 85) return { label: 'Strong match', className: 'text-white' }
+  if (score >= 70) return { label: 'Competitive · gaps remain', className: 'text-white' }
+  if (score >= 50) return { label: 'Needs targeted fixes', className: 'text-white' }
+  return { label: 'Weak match', className: 'text-white' }
+}
+
+const SKILL_GROUPS = [
+  { key: 'matched', title: 'Matched', dot: 'bg-[var(--color-success)]' },
+  { key: 'partial', title: 'Semantic match', dot: 'bg-[var(--color-brand)]' },
+  { key: 'missing_required', title: 'Required gaps', dot: 'bg-[var(--color-penalty)]' },
+  { key: 'missing_preferred', title: 'Preferred gaps', dot: 'bg-[var(--color-text-muted)]' },
+]
+
 export default function ResultsPage() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -44,6 +58,8 @@ export default function ResultsPage() {
   )
 
   const { breakdown } = analysis
+  const overallScore = Math.max(0, Math.min(100, Math.round(analysis.overallScore ?? 0)))
+  const verdict = verdictFor(overallScore)
   const totalRecoverable = (analysis.fixes ?? []).reduce((sum, f) => sum + (f.points || 0), 0)
   const sortedFixes = [...(analysis.fixes ?? [])].sort((a, b) => b.points - a.points)
 
@@ -51,30 +67,35 @@ export default function ResultsPage() {
     ...(breakdown.skills.matched ?? []).map((skill) => ({
       skill,
       status: 'matched',
-      detail: 'Found in resume',
     })),
     ...(breakdown.skills.partial ?? []).map((p) => ({
       skill: p.jdTerm,
       status: 'partial',
-      detail: `Near match: ${p.resumeTerm} (${Math.round(p.similarity * 100)}%)`,
+      detail: `${Math.round(p.similarity * 100)}% via ${p.resumeTerm}`,
     })),
     ...(breakdown.skills.missingRequired ?? []).map((skill) => ({
       skill,
       status: 'missing_required',
-      detail: 'Required in JD',
     })),
   ]
 
   const preferredRows = (breakdown.skills.missingPreferred ?? []).map((skill) => ({
     skill,
     status: 'missing_preferred',
-    detail: 'Preferred in JD',
   }))
+
+  const skillGroups = SKILL_GROUPS.map((group) => ({
+    ...group,
+    rows: [...requiredRows, ...preferredRows].filter((row) => row.status === group.key),
+  })).filter((group) => group.rows.length > 0)
+
+  const requiredTotal = requiredRows.length
+  const requiredMatched = requiredRows.filter((row) => row.status !== 'missing_required').length
 
   return (
     <PageShell>
-      {/* Top Header */}
-      <section className="flex flex-col justify-between gap-4 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 lg:flex-row lg:items-center">
+      {/* Header */}
+      <section className="flex flex-col gap-4 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <TagPill tone={analysis.mode === 'api' ? 'success' : 'brand'}>
@@ -84,11 +105,11 @@ export default function ResultsPage() {
                   ? 'Local preview mode'
                   : 'Sample analysis report'}
             </TagPill>
-            <span className="font-mono-num text-xs text-[var(--color-text-muted)]">
+            <span className="font-mono-num truncate text-xs text-[var(--color-text-muted)]">
               {analysis.fileName}
             </span>
           </div>
-          <h1 className="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-[var(--color-ink)] sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-[var(--color-ink)] sm:text-[28px]">
             {analysis.jobTitle}
           </h1>
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
@@ -97,7 +118,7 @@ export default function ResultsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <PillButton to="/analyze" variant="secondary" size="sm">
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Analyze another</span>
@@ -111,13 +132,13 @@ export default function ResultsPage() {
 
       {/* Sample switcher when inspecting samples */}
       {analysis.mode !== 'api' && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-xs">
-          <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-xs">
+          <div className="flex min-w-0 items-center gap-2 text-[var(--color-text-secondary)]">
             <Info className="h-4 w-4 shrink-0 text-[var(--color-brand)]" />
             <span>
               {analysis.mode === 'preview'
-                ? 'Showing local preview scoring (set VITE_API_BASE_URL to connect the FastAPI NLP backend).'
-                : 'Viewing realistic sample output — switch samples to inspect different penalty profiles:'}
+                ? 'Local preview scoring — set VITE_API_BASE_URL to connect the FastAPI backend.'
+                : 'Sample output — switch to inspect different penalty profiles:'}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -139,54 +160,59 @@ export default function ResultsPage() {
         </div>
       )}
 
-      {/* Score Card + 5-Component Breakdown */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
-        {/* Blue Overall Score Card (never bare — always explains components + recoverable pts) */}
-        <div className="flex flex-col justify-between gap-5 rounded-[28px] bg-[var(--color-brand)] p-5 text-white shadow-[var(--shadow-overlay)] sm:gap-6 sm:p-7">
+      {/* Score + breakdown */}
+      <section className="grid gap-4 lg:grid-cols-[300px_1fr]">
+        <div className="flex flex-col justify-between gap-4 rounded-[24px] bg-[var(--color-brand)] p-5 text-white shadow-[var(--shadow-overlay)]">
           <div>
-            <span className="font-mono-num inline-flex rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold">
+            <span className="font-mono-num inline-flex rounded-full border border-white/30 bg-white/15 px-2.5 py-1 text-[10px] font-semibold tracking-[0.08em]">
               EXPLAINABLE ATS SCORE
             </span>
-            <div className="mt-5 flex items-baseline gap-2">
+            <div className="mt-3 flex items-baseline gap-1.5">
               <CountUpNumber
-                key={`${analysis.id}-${analysis.overallScore}`}
-                value={analysis.overallScore}
+                key={`${analysis.id}-${overallScore}`}
+                value={overallScore}
                 delay={0.12}
                 duration={0.85}
-                className="font-mono-num text-5xl leading-none font-bold tracking-tight sm:text-6xl"
+                className="font-mono-num text-5xl leading-none font-bold tracking-tight"
               />
-              <span className="font-mono-num text-xl font-medium text-white/80">/ 100</span>
+              <span className="font-mono-num text-lg font-medium text-white/80">/ 100</span>
             </div>
-            <p className="font-mono-num mt-3 text-xs leading-relaxed text-[var(--color-brand-tint)]">
-              Skills {breakdown.skills.score}/35 · Relevance {breakdown.semantic.score}/25 ·
-              Experience {breakdown.experience.score}/15 · Education {breakdown.education.score}/5 ·
-              Format {breakdown.format.score}/20
-            </p>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-white" style={{ width: `${overallScore}%` }} />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold">
+                {verdict.label}
+              </span>
+              <span className="font-mono-num text-[11px] text-[var(--color-brand-tint)]">
+                {requiredMatched}/{requiredTotal} required · {breakdown.format.issues.length}{' '}
+                layout rule(s)
+              </span>
+            </div>
           </div>
 
-          <div className="rounded-[20px] border border-white/25 bg-white/10 p-4">
+          <div className="rounded-2xl border border-white/25 bg-white/10 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-white/90">Recoverable with fixes</span>
               <span className="font-mono-num text-base font-bold text-white">
                 +{totalRecoverable} pts
               </span>
             </div>
-            <p className="mt-1 text-xs text-[var(--color-brand-tint)]">
-              {sortedFixes.length} concrete improvements prioritized by score impact below.
+            <p className="mt-0.5 text-[11px] text-[var(--color-brand-tint)]">
+              {sortedFixes.length} ranked improvements, highest impact first.
             </p>
           </div>
         </div>
 
-        {/* 5-Component Breakdown Card */}
-        <div className="flex flex-col justify-between gap-5 rounded-[28px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-[var(--color-ink)]">Score breakdown</h2>
-            <span className="font-mono-num text-xs text-[var(--color-text-muted)]">
+        <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-base font-semibold text-[var(--color-ink)]">Score breakdown</h2>
+            <span className="font-mono-num text-[11px] text-[var(--color-text-muted)]">
               5 weighted components · 100 pts total
             </span>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             <ScoreBreakdownRow
               label="Skills coverage"
               score={breakdown.skills.score}
@@ -217,7 +243,7 @@ export default function ResultsPage() {
               score={breakdown.education.score}
               max={breakdown.education.max}
               note={breakdown.education.degreeFound}
-              tone={breakdown.education.score === breakdown.education.max ? 'success' : 'brand'}
+              tone={breakdown.education.score >= breakdown.education.max ? 'success' : 'brand'}
             />
             <ScoreBreakdownRow
               label="ATS format compliance"
@@ -230,20 +256,18 @@ export default function ResultsPage() {
         </div>
       </section>
 
-      {/* Main Detail Grid: Resume + Format Issues (Left) & Fixes + Skills + Rewrites (Right) */}
-      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.05fr_1fr]">
-        {/* Left column */}
-        <div className="flex flex-col gap-6">
+      {/* Detail: resume evidence on the left, actions on the right */}
+      <section className="grid items-start gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="flex flex-col gap-4">
           {analysis.resumePreview && (
             <PaperResumeSheet
               resume={analysis.resumePreview}
-              score={analysis.overallScore}
+              score={overallScore}
               formatPenalty={analysis.resumePreview.formatPenalty}
             />
           )}
 
-          {/* ATS Format Issues & Warnings */}
-          <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
+          <div className="flex flex-col gap-3 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <FileWarning className="h-4 w-4 text-[var(--color-penalty)]" />
@@ -257,7 +281,7 @@ export default function ResultsPage() {
             </div>
 
             {breakdown.format.issues.length > 0 ? (
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2">
                 {breakdown.format.issues.map((issue, idx) => (
                   <FormatIssueRow
                     key={`${issue.rule}-${idx}`}
@@ -288,20 +312,50 @@ export default function ResultsPage() {
               </div>
             )}
           </div>
-        </div>
 
-        {/* Right column */}
-        <div className="flex flex-col gap-6">
-          {/* What to fix (sorted by points recoverable) */}
-          <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[var(--color-ink)]">What to fix</h2>
-              <span className="font-mono-num text-xs font-semibold text-[var(--color-success)]">
-                Sorted by points recoverable
+          <div className="flex flex-col gap-3 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-base font-semibold text-[var(--color-ink)]">Skill match</h2>
+              <span className="font-mono-num text-[11px] text-[var(--color-text-muted)]">
+                {requiredMatched}/{requiredTotal} required covered
+                {preferredRows.length > 0 ? ` · ${preferredRows.length} preferred gap(s)` : ''}
               </span>
             </div>
 
             <div className="flex flex-col gap-2.5">
+              {skillGroups.map((group) => (
+                <div key={group.key} className="flex flex-col gap-1.5">
+                  <h3 className="flex items-center gap-1.5 font-mono-num text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+                    <span className={`h-1.5 w-1.5 rounded-full ${group.dot}`} aria-hidden="true" />
+                    {group.title}
+                    <span className="text-[var(--color-text-muted)]">({group.rows.length})</span>
+                  </h3>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {group.rows.map((row, idx) => (
+                      <SkillRow
+                        key={`${group.key}-${row.skill}-${idx}`}
+                        skill={row.skill}
+                        status={row.status}
+                        detail={row.detail}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-base font-semibold text-[var(--color-ink)]">What to fix</h2>
+              <span className="font-mono-num text-[11px] font-semibold text-[var(--color-success)]">
+                Sorted by points recoverable
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2">
               {sortedFixes.map((fix, idx) => (
                 <FixRow
                   key={`${fix.title}-${idx}`}
@@ -314,53 +368,8 @@ export default function ResultsPage() {
             </div>
           </div>
 
-          {/* Skill match card (Required vs Preferred) */}
-          <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[var(--color-ink)]">Skill match</h2>
-              <span className="font-mono-num text-xs text-[var(--color-text-muted)]">
-                Required vs preferred
-              </span>
-            </div>
-
-            <div>
-              <h3 className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                Required & matched skills
-              </h3>
-              <div className="mt-1">
-                {requiredRows.map((row, idx) => (
-                  <SkillRow
-                    key={`${row.skill}-${idx}`}
-                    skill={row.skill}
-                    status={row.status}
-                    detail={row.detail}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {preferredRows.length > 0 && (
-              <div className="border-t border-[var(--color-border)] pt-3">
-                <h3 className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  Preferred gaps (lower weight)
-                </h3>
-                <div className="mt-1">
-                  {preferredRows.map((row, idx) => (
-                    <SkillRow
-                      key={`${row.skill}-${idx}`}
-                      skill={row.skill}
-                      status={row.status}
-                      detail={row.detail}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Suggested Rewrite Card (Before / After + Review before using guardrail) */}
           {analysis.rewrites?.length > 0 && (
-            <div className="flex flex-col gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)]">
+            <div className="flex flex-col gap-3 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[var(--color-brand)]" />
@@ -371,40 +380,40 @@ export default function ResultsPage() {
                 <TagPill tone="neutral">Review before using</TagPill>
               </div>
 
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2.5">
                 {analysis.rewrites.map((item, idx) => (
-                  <div
+                  <article
                     key={idx}
-                    className="flex flex-col gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4"
+                    className="flex flex-col gap-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3.5"
                   >
-                    <div className="font-mono-num text-[11px] font-semibold text-[var(--color-text-muted)]">
+                    <div className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
                       {item.section}
                     </div>
 
-                    <div className="rounded-xl border border-[#FECACA] bg-[var(--color-surface)] p-3">
-                      <div className="font-mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--color-penalty)]">
+                    <div className="rounded-xl border border-[#FECACA] bg-[var(--color-surface)] p-2.5">
+                      <div className="font-mono-num text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--color-penalty)]">
                         Before
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                      <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
                         {item.before}
                       </p>
                     </div>
 
                     <div className="flex justify-center" aria-hidden="true">
-                      <ArrowRight className="h-4 w-4 rotate-90 text-[var(--color-text-muted)]" />
+                      <ArrowRight className="h-3.5 w-3.5 rotate-90 text-[var(--color-text-muted)]" />
                     </div>
 
-                    <div className="rounded-xl border border-[#BBF7D0] bg-[var(--color-surface)] p-3">
-                      <div className="font-mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--color-success)]">
+                    <div className="rounded-xl border border-[#BBF7D0] bg-[var(--color-surface)] p-2.5">
+                      <div className="font-mono-num text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--color-success)]">
                         After (facts-only)
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed font-medium text-[var(--color-ink)]">
+                      <p className="mt-0.5 text-xs leading-relaxed font-medium text-[var(--color-ink)]">
                         {item.after}
                       </p>
                     </div>
 
                     <p className="text-[11px] text-[var(--color-text-muted)]">{item.note}</p>
-                  </div>
+                  </article>
                 ))}
               </div>
             </div>

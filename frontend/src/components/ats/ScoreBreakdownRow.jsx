@@ -8,7 +8,9 @@ export default function ScoreBreakdownRow({
   note,
   tone = 'brand',
 }) {
-  const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((score / max) * 100))) : 0
+  const safeMax = Number(max) || 0
+  const safeScore = Math.max(0, Math.min(safeMax, Number(score) || 0))
+  const pct = safeMax > 0 ? Math.round((safeScore / safeMax) * 100) : 0
 
   const barColor =
     tone === 'penalty'
@@ -27,15 +29,15 @@ export default function ScoreBreakdownRow({
           )}
         </div>
         <span className="font-mono-num shrink-0 text-sm font-bold text-[var(--color-ink)]">
-          {score} / {max}
+          {safeScore} / {safeMax}
         </span>
       </div>
       <div
         className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-border)]"
         role="progressbar"
-        aria-valuenow={score}
+        aria-valuenow={safeScore}
         aria-valuemin={0}
-        aria-valuemax={max}
+        aria-valuemax={safeMax}
         aria-label={`${label} score`}
       >
         <motion.div
