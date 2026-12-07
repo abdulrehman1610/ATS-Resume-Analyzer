@@ -152,6 +152,71 @@ def check_ats_format(
             )
         )
 
+    thresholds = cfg.thresholds
+
+    # Rule 7 — Inconsistent date formats across Experience roles (Low, -2)
+    if entities is not None and len(entities.date_styles_used) >= 2:
+        styles_label = ", ".join(entities.date_styles_used)
+        issues.append(
+            _build_issue(
+                "inconsistent_dates",
+                rules["inconsistent_dates"],
+                detail_override=(
+                    f"Detected mixed date formats ({styles_label}) in work history. "
+                    f"{rules['inconsistent_dates'].detail}"
+                ),
+            )
+        )
+
+    # Rule 8 — Unusual fonts or excessive decorative icons/symbols (Low, -2)
+    font_reasons: list[str] = []
+    if layout.unusual_font_count > 0:
+        font_reasons.append(f"{layout.unusual_font_count} non-standard font(s)")
+    if len(layout.fonts_used) > thresholds.max_distinct_fonts:
+        font_reasons.append(f"{len(layout.fonts_used)} distinct font families")
+    if layout.unusual_symbol_count >= thresholds.unusual_symbol_threshold:
+        font_reasons.append(f"{layout.unusual_symbol_count} decorative icons/glyphs")
+
+    if font_reasons:
+        issues.append(
+            _build_issue(
+                "unusual_fonts_icons",
+                rules["unusual_fonts_icons"],
+                detail_override=(
+                    f"Found {', '.join(font_reasons)}. "
+                    f"{rules['unusual_fonts_icons'].detail}"
+                ),
+            )
+        )
+
+    # Rule 9 — Dynamic JD-aware resume page length check (Low, -2)
+    if jd is not None:
+        allowed_pages = jd.max_pages
+        if jd.seniority_source == "exact_years":
+            tier_desc = f"{jd.years_required:g}-year role"
+        elif jd.seniority_source == "tier_keyword":
+            tier_desc = f"{jd.seniority_tier.replace('_', '-')} role"
+        else:
+            tier_desc = "target role"
+    else:
+        exp_yrs = entities.years_of_experience if entities is not None else 0.0
+        allowed_pages = 3 if exp_yrs >= 10.0 else 2
+        tier_desc = f"{exp_yrs:g} years of experience"
+
+    if parsed.page_count > allowed_pages:
+        page_word = "page" if allowed_pages == 1 else "pages"
+        est_note = " (estimated from word count)" if parsed.page_count_estimated else ""
+        issues.append(
+            _build_issue(
+                "page_length_exceeded",
+                rules["page_length_exceeded"],
+                detail_override=(
+                    f"Resume is {parsed.page_count} pages{est_note}, exceeding the "
+                    f"{allowed_pages}-{page_word} limit for this {tier_desc}."
+                ),
+            )
+        )
+
     # Sort highest severity & penalty first for clean report presentation
     issues.sort(key=lambda i: (_SEVERITY_ORDER.get(i.severity, 9), -i.penalty))
     total_penalty = sum(issue.penalty for issue in issues)

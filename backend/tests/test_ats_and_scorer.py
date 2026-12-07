@@ -4,8 +4,10 @@ from app.ats.checker import check_ats_format
 from app.models.schemas import (
     ContactPresence,
     DetectedSection,
+    JDRequirements,
     LayoutFlags,
     ParsedDocument,
+    ResumeEntities,
     SectionDetectionResult,
 )
 
@@ -83,3 +85,64 @@ def test_ats_checker_penalizes_scanned_pdf_and_floors_score_at_zero() -> None:
     # 20 - 15 - 5 - 3 = -3 -> floored strictly at 0
     assert report.score == 0
     assert any("Scanned" in w for w in report.warnings)
+
+
+# ---------------------------------------------------------------------------
+# Date Consistency, Font/Icon & Dynamic JD Page-Length Tests (Commit 20)
+# ---------------------------------------------------------------------------
+def test_ats_checker_flags_inconsistent_dates_and_unusual_fonts_icons() -> None:
+    parsed, sections = _clean_parsed_and_sections()
+    parsed.layout.unusual_font_count = 1
+    parsed.layout.unusual_symbol_count = 10
+    entities = ResumeEntities(date_styles_used=["month_year", "numeric_slash"])
+
+    report = check_ats_format(parsed, sections, entities=entities)
+    rule_ids = {issue.rule_id for issue in report.issues}
+
+    assert "inconsistent_dates" in rule_ids
+    assert "unusual_fonts_icons" in rule_ids
+    # 20 - 2 (dates) - 2 (fonts/icons) = 16
+    assert report.score == 16
+
+
+def test_ats_checker_dynamic_page_limit_adapts_to_jd_years_and_tiers() -> None:
+    parsed_2pg, sections = _clean_parsed_and_sections()
+    parsed_2pg.page_count = 2
+
+    # 2-year Junior JD -> max_pages = 1 -> 2-page resume triggers -2 pts
+    jd_junior = JDRequirements(
+        years_required=2.0,
+        max_pages=1,
+        seniority_tier="entry_junior",
+        seniority_source="exact_years",
+    )
+    rep_junior = check_ats_format(parsed_2pg, sections, jd=jd_junior)
+    assert any(i.rule_id == "page_length_exceeded" for i in rep_junior.issues)
+    assert rep_junior.score == 18
+
+    # 5-year Mid-Level JD -> max_pages = 2 -> same 2-page resume passes with 20/20!
+    jd_mid = JDRequirements(
+        years_required=5.0,
+        max_pages=2,
+        seniority_tier="mid_level",
+        seniority_source="exact_years",
+    )
+    rep_mid = check_ats_format(parsed_2pg, sections, jd=jd_mid)
+    assert rep_mid.issues == []
+    assert rep_mid.score == 20
+
+    # 3-page resume -> flagged on 5-year Mid-Level JD, passes on 10-year Principal JD!
+    parsed_3pg = parsed_2pg.model_copy(update={"page_count": 3})
+    rep_mid_3pg = check_ats_format(parsed_3pg, sections, jd=jd_mid)
+    assert any(i.rule_id == "page_length_exceeded" for i in rep_mid_3pg.issues)
+    assert rep_mid_3pg.score == 18
+
+    jd_principal = JDRequirements(
+        years_required=10.0,
+        max_pages=3,
+        seniority_tier="principal",
+        seniority_source="tier_keyword",
+    )
+    rep_principal = check_ats_format(parsed_3pg, sections, jd=jd_principal)
+    assert rep_principal.issues == []
+    assert rep_principal.score == 20
