@@ -2,14 +2,20 @@
 
 from app.ats.checker import check_ats_format
 from app.models.schemas import (
+    ATSFormatReport,
     ContactPresence,
     DetectedSection,
     JDRequirements,
     LayoutFlags,
+    LexicalMatchResult,
+    MatchResult,
     ParsedDocument,
     ResumeEntities,
     SectionDetectionResult,
+    SemanticMatchResult,
+    SkillCoverageResult,
 )
+from app.scoring.scorer import compute_score
 
 
 def _clean_parsed_and_sections() -> tuple[ParsedDocument, SectionDetectionResult]:
@@ -146,3 +152,138 @@ def test_ats_checker_dynamic_page_limit_adapts_to_jd_years_and_tiers() -> None:
     rep_principal = check_ats_format(parsed_3pg, sections, jd=jd_principal)
     assert rep_principal.issues == []
     assert rep_principal.score == 20
+
+
+# ---------------------------------------------------------------------------
+# Config-Driven 100-Point Rubric Scorer Tests (Commit 21)
+# ---------------------------------------------------------------------------
+def test_scorer_computes_proportional_experience_and_exact_component_sum() -> None:
+    entities = ResumeEntities(
+        skills=["Python", "SQL", "Pandas", "scikit-learn", "PostgreSQL", "Tableau"],
+        titles=["Data Analyst"],
+        most_recent_title="Data Analyst",
+        years_of_experience=1.5,
+        highest_degree="BS Computer Science",
+        highest_degree_rank=2,
+    )
+    jd = JDRequirements(
+        target_title="Junior Data Scientist",
+        required_skills=["Python", "SQL", "Pandas", "scikit-learn", "PostgreSQL", "Docker"],
+        preferred_skills=["Tableau", "AWS"],
+        all_skills=["Python", "SQL", "Pandas", "scikit-learn", "PostgreSQL", "Docker", "Tableau", "AWS"],
+        years_required=2.0,
+        max_pages=1,
+        seniority_tier="entry_junior",
+        seniority_source="exact_years",
+        required_degree="BS Computer Science",
+        required_degree_rank=2,
+    )
+    match_result = MatchResult(
+        skill_coverage=SkillCoverageResult(
+            matched=["Python", "SQL", "Pandas", "scikit-learn", "PostgreSQL", "Tableau"],
+            missing_required=["Docker"],
+            missing_preferred=["AWS"],
+            required_coverage=5 / 6,
+            preferred_coverage=0.5,
+            weighted_coverage=round(0.75 * (5 / 6) + 0.25 * 0.5, 4),
+        ),
+        lexical=LexicalMatchResult(tfidf_cosine=0.60, bm25_normalized=0.64, combined_lexical=0.62),
+        semantic=SemanticMatchResult(raw_cosine=0.76, normalized_semantic=0.76),
+        hybrid_relevance=round(0.70 * 0.76 + 0.30 * 0.62, 4),
+    )
+    ats_report = ATSFormatReport(score=13, max=20, issues=[])
+
+    overall, bd = compute_score(entities, jd, match_result, ats_report)
+
+    assert bd.skills.score == 26
+    assert bd.semantic.score == 18
+    # 1.5 / 2.0 * 10 = 7.5 yrs pts + ~3.8 title pts -> 11 or 12
+    assert 11 <= bd.experience.score <= 12
+    assert bd.experience.years_found == 1.5
+    assert bd.experience.years_required == 2.0
+    assert bd.education.score == 5
+    assert bd.format.score == 13
+    assert overall == (
+        bd.skills.score
+        + bd.semantic.score
+        + bd.experience.score
+        + bd.education.score
+        + bd.format.score
+    )
+
+
+def test_scorer_awards_100_for_perfect_candidate() -> None:
+    entities = ResumeEntities(
+        skills=["Python", "FastAPI", "Docker"],
+        titles=["Backend Python Engineer"],
+        most_recent_title="Backend Python Engineer",
+        years_of_experience=4.0,
+        highest_degree="MS Computer Science",
+        highest_degree_rank=3,
+    )
+    jd = JDRequirements(
+        target_title="Backend Python Engineer",
+        required_skills=["Python", "FastAPI", "Docker"],
+        years_required=3.0,
+        max_pages=2,
+        required_degree="BS Computer Science",
+        required_degree_rank=2,
+    )
+    match_result = MatchResult(
+        skill_coverage=SkillCoverageResult(
+            matched=["Python", "FastAPI", "Docker"],
+            required_coverage=1.0,
+            preferred_coverage=1.0,
+            weighted_coverage=1.0,
+        ),
+        lexical=LexicalMatchResult(tfidf_cosine=1.0, bm25_normalized=1.0, combined_lexical=1.0),
+        semantic=SemanticMatchResult(raw_cosine=0.90, normalized_semantic=1.0),
+        hybrid_relevance=1.0,
+    )
+    ats_report = ATSFormatReport(score=20, max=20, issues=[])
+
+    overall, bd = compute_score(entities, jd, match_result, ats_report)
+
+    assert overall == 100
+    assert bd.skills.score == 35
+    assert bd.semantic.score == 25
+    assert bd.experience.score == 15
+    assert bd.education.score == 5
+    assert bd.format.score == 20
+
+
+def test_scorer_handles_education_tiers_and_zero_degree_requirement() -> None:
+    base_match = MatchResult(
+        skill_coverage=SkillCoverageResult(weighted_coverage=1.0),
+        lexical=LexicalMatchResult(combined_lexical=1.0),
+        semantic=SemanticMatchResult(raw_cosine=0.85, normalized_semantic=1.0),
+        hybrid_relevance=1.0,
+    )
+    ats_ok = ATSFormatReport(score=20, max=20)
+
+    # One rank below (Associate=1 vs BS=2) -> 3/5
+    _, bd_below = compute_score(
+        ResumeEntities(highest_degree="Associate / Diploma", highest_degree_rank=1),
+        JDRequirements(required_degree="BS Computer Science", required_degree_rank=2),
+        base_match,
+        ats_ok,
+    )
+    assert bd_below.education.score == 3
+
+    # Missing degree when BS required -> 0/5
+    _, bd_none = compute_score(
+        ResumeEntities(highest_degree="", highest_degree_rank=0),
+        JDRequirements(required_degree="BS Computer Science", required_degree_rank=2),
+        base_match,
+        ats_ok,
+    )
+    assert bd_none.education.score == 0
+
+    # No degree mentioned in JD -> full 5/5 even if resume omits degree
+    _, bd_no_req = compute_score(
+        ResumeEntities(highest_degree="", highest_degree_rank=0),
+        JDRequirements(required_degree="", required_degree_rank=0),
+        base_match,
+        ats_ok,
+    )
+    assert bd_no_req.education.score == 5
