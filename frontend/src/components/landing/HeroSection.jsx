@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { SAMPLE_ANALYSES } from '../../data/samples'
 import { EASE_OUT_EXPO } from '../motion/easing'
@@ -11,8 +12,40 @@ const HERO_NOTCH_PATH =
 
 const PARALLAX_SPRING = { stiffness: 120, damping: 24, mass: 0.6 }
 
+// Reference artboard (px) the desktop hero was designed on. The whole hero — SVG art, copy,
+// score badge, caption card and the docked nav — scales uniformly from this size so it looks
+// identical on every laptop / desktop / ultrawide display.
+const DESIGN_W = 1392
+const DESIGN_H = 820
+
+// Hero fills the viewport height (minus 12px top + 12px bottom gutters) and never exceeds the
+// available width, keeping the 1392:820 aspect ratio.
+const HERO_WIDTH_CSS = `min(100%, calc((100svh - 1.5rem) * ${DESIGN_W} / ${DESIGN_H}), 2600px)`
+
 export default function HeroSection() {
   const sample = SAMPLE_ANALYSES[0]
+  const heroRef = useRef(null)
+
+  // Publish the live scale factor (hero width / design width) as --hero-scale on <html> so the
+  // overlay layer and the docked PillNav can scale in lock-step with the SVG artwork.
+  useLayoutEffect(() => {
+    const el = heroRef.current
+    if (!el) return undefined
+    const root = document.documentElement
+
+    const apply = () => {
+      const width = el.clientWidth
+      if (width > 0) root.style.setProperty('--hero-scale', String(width / DESIGN_W))
+    }
+
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--hero-scale')
+    }
+  }, [])
 
   // Normalized cursor position (-0.5 to 0.5) for subtle GPU parallax
   const mouseX = useMotionValue(0)
@@ -44,12 +77,14 @@ export default function HeroSection() {
     <section aria-label="Hero" className="w-full">
       {/* Desktop notched hero (1024px+) — top navigation is provided by the persistent global PillNav */}
       <motion.div
+        ref={heroRef}
         initial={{ opacity: 0, scale: 0.99 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="relative hidden aspect-[1392/820] w-full select-none lg:block"
+        style={{ width: HERO_WIDTH_CSS }}
+        className="relative mx-auto hidden aspect-[1392/820] select-none lg:block"
       >
         <svg
           viewBox="0 0 1392 820"
@@ -164,12 +199,21 @@ export default function HeroSection() {
           </g>
         </svg>
 
+        {/* Overlay layer: laid out on the fixed 1392x820 artboard, then uniformly scaled with the hero */}
+        <div
+          className="pointer-events-none absolute top-0 left-0 z-10 origin-top-left"
+          style={{
+            width: DESIGN_W,
+            height: DESIGN_H,
+            transform: 'scale(var(--hero-scale, 1))',
+          }}
+        >
         {/* Left supporting copy + white pill CTA */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.34, ease: EASE_OUT_EXPO }}
-          className="absolute top-[56.5%] left-[5.2%] z-10 flex max-w-[310px] flex-col items-start gap-5"
+          className="pointer-events-auto absolute top-[56.5%] left-[5.2%] z-10 flex max-w-[310px] flex-col items-start gap-5"
         >
           <p className="text-[17px] leading-[1.5] font-semibold text-white drop-shadow-[0_2px_10px_rgba(11,11,15,0.65)]">
             Score your resume against any job description across five weighted criteria — every
@@ -188,7 +232,7 @@ export default function HeroSection() {
         {/* Right floating score badge + format penalty pill */}
         <motion.div
           style={{ x: cardX, y: cardY }}
-          className="absolute top-[56.5%] right-[5.2%] z-10 flex flex-col items-end gap-3"
+          className="pointer-events-auto absolute top-[56.5%] right-[5.2%] z-10 flex flex-col items-end gap-3"
         >
           <motion.div
             initial={{ opacity: 0, x: 26, scale: 0.96 }}
@@ -234,7 +278,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.6, ease: EASE_OUT_EXPO }}
-          className="absolute right-[5.2%] bottom-[4.2%] z-10 w-[356px]"
+          className="pointer-events-auto absolute right-[5.2%] bottom-[4.2%] z-10 w-[356px]"
         >
           <Link
             to={`/results?sample=${sample.id}`}
@@ -256,6 +300,7 @@ export default function HeroSection() {
             </span>
           </Link>
         </motion.div>
+        </div>
       </motion.div>
 
       {/* Responsive Mobile & Tablet Hero (390px – 1023px), inspired by Mobile.html + primary design */}

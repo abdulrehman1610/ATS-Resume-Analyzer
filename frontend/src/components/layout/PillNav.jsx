@@ -143,7 +143,13 @@ export default function PillNav() {
         </defs>
       </svg>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+      <div
+        className={`nav-wrap ${
+          isHeroDocked
+            ? 'nav-wrap-hero mx-auto max-w-[1440px] px-4 sm:px-6'
+            : 'mx-auto max-w-[1440px] px-4 sm:px-6'
+        }`}
+      >
         <nav
           ref={navRef}
           onMouseMove={handleMouseMove}
