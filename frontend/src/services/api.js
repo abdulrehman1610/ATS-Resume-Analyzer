@@ -2,6 +2,23 @@ import { RANK_CANDIDATES } from '../data/rankSamples'
 import { getSampleById } from '../data/samples'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const SHOULD_TRY_PROXY = Boolean(import.meta.env.DEV) && !API_BASE
+
+function buildApiUrl(path) {
+  return API_BASE ? `${API_BASE}${path}` : path
+}
+
+async function parseErrorDetail(response, fallback) {
+  try {
+    const body = await response.json()
+    if (body && typeof body.detail === 'string' && body.detail.trim()) {
+      return body.detail
+    }
+  } catch {
+    // ignore JSON parse errors
+  }
+  return fallback
+}
 
 const KNOWN_SKILLS = [
   'Python',
@@ -65,6 +82,8 @@ function normalizeBackendResponse(data, fileName, jobDescription) {
       semantic: {
         score: semantic.score ?? 0,
         max: semantic.max ?? 25,
+        lexicalCosine: semantic.lexical_cosine ?? 0,
+        embeddingCosine: semantic.embedding_cosine ?? 0,
         note: semantic.note || 'Computed via hybrid lexical and embedding similarity.',
       },
       experience: {
@@ -78,6 +97,7 @@ function normalizeBackendResponse(data, fileName, jobDescription) {
         score: education.score ?? 0,
         max: education.max ?? 5,
         degreeFound: education.degree_found || 'Parsed from Education section',
+        degreeRequired: education.degree_required || '',
       },
       format: {
         score: format.score ?? 0,
@@ -105,23 +125,39 @@ function normalizeBackendResponse(data, fileName, jobDescription) {
 }
 
 export async function analyzeResume({ file, jobDescription, includeRewrites = true }) {
-  if (API_BASE) {
+  // Synthetic 6-byte sample stub created by AnalyzePage "Load sample" button uses local preview
+  const isSyntheticSample = file && file.size <= 16
+  if ((API_BASE || SHOULD_TRY_PROXY) && !isSyntheticSample) {
     const formData = new FormData()
     formData.append('resume', file)
     formData.append('job_description', jobDescription)
     formData.append('include_rewrites', String(includeRewrites))
 
-    const response = await fetch(`${API_BASE}/api/v1/analyze`, {
-      method: 'POST',
-      body: formData,
-    })
+    try {
+      const response = await fetch(buildApiUrl('/api/v1/analyze'), {
+        method: 'POST',
+        body: formData,
+      })
 
-    if (!response.ok) {
-      throw new Error(`Analysis request failed with status ${response.status}.`)
+      if (response.ok) {
+        const payload = await response.json()
+        return normalizeBackendResponse(payload, file.name, jobDescription)
+      }
+
+      // Surface validation errors (400/413/422) directly; fall back only if proxy target is down (502/503/504)
+      if (API_BASE || (response.status >= 400 && response.status < 500)) {
+        const detail = await parseErrorDetail(
+          response,
+          `Analysis request failed with status ${response.status}.`,
+        )
+        throw new Error(detail)
+      }
+    } catch (err) {
+      if (API_BASE || !(err instanceof TypeError)) {
+        throw err
+      }
+      // Local dev server running without FastAPI backend -> fall back cleanly to preview mode
     }
-
-    const payload = await response.json()
-    return normalizeBackendResponse(payload, file.name, jobDescription)
   }
 
   // Deterministic local preview when FastAPI backend is not connected yet
@@ -191,21 +227,33 @@ export async function analyzeResume({ file, jobDescription, includeRewrites = tr
 }
 
 export async function rankResumes({ files, jobDescription }) {
-  if (API_BASE) {
+  if (API_BASE || SHOULD_TRY_PROXY) {
     const formData = new FormData()
     files.forEach((f) => formData.append('resumes', f))
     formData.append('job_description', jobDescription)
 
-    const response = await fetch(`${API_BASE}/api/v1/rank`, {
-      method: 'POST',
-      body: formData,
-    })
+    try {
+      const response = await fetch(buildApiUrl('/api/v1/rank'), {
+        method: 'POST',
+        body: formData,
+      })
 
-    if (!response.ok) {
-      throw new Error(`Ranking request failed with status ${response.status}.`)
+      if (response.ok) {
+        return response.json()
+      }
+
+      if (API_BASE || (response.status >= 400 && response.status < 500)) {
+        const detail = await parseErrorDetail(
+          response,
+          `Ranking request failed with status ${response.status}.`,
+        )
+        throw new Error(detail)
+      }
+    } catch (err) {
+      if (API_BASE || !(err instanceof TypeError)) {
+        throw err
+      }
     }
-
-    return response.json()
   }
 
   await new Promise((resolve) => setTimeout(resolve, 650))
@@ -253,9 +301,9 @@ export async function rankResumes({ files, jobDescription }) {
 }
 
 export async function checkHealth() {
-  if (!API_BASE) return { connected: false, mode: 'preview' }
+  if (!API_BASE && !SHOULD_TRY_PROXY) return { connected: false, mode: 'preview' }
   try {
-    const response = await fetch(`${API_BASE}/health`)
+    const response = await fetch(buildApiUrl('/health'))
     return { connected: response.ok, mode: response.ok ? 'api' : 'preview' }
   } catch {
     return { connected: false, mode: 'preview' }
