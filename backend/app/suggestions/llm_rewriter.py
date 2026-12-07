@@ -7,8 +7,9 @@ import re
 import httpx
 
 from app.core.config import EnvSettings, get_env_settings
+from app.extraction.skills import extract_skills
 from app.models.schemas import BulletRewrite, SectionDetectionResult
-from app.suggestions.rules import find_weak_bullets
+from app.suggestions.rules import WEAK_STARTER_PATTERNS, find_weak_bullets
 
 SYSTEM_PROMPT = (
     "You are an expert ATS resume editor. Rewrite a single weak resume bullet point "
@@ -26,6 +27,7 @@ _PROVIDER_URLS = {
 }
 
 _CLEAN_PREFIX_RE = re.compile(r"^[\-\*•·\s\"'`]+")
+_NUMBER_TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)?")
 
 
 def build_rewrite_prompt(
@@ -49,6 +51,66 @@ def _clean_llm_output(text: str) -> str:
     line = text.strip().splitlines()[0] if text.strip() else ""
     cleaned = _CLEAN_PREFIX_RE.sub("", line).strip(" \"'`")
     return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _normalize_number(token: str) -> str:
+    return token.replace(",", "").rstrip(".0") or "0"
+
+
+def passes_fabrication_guardrail(
+    before: str,
+    after: str,
+    allowed_skills: list[str],
+) -> tuple[bool, str]:
+    """Verify an LLM rewrite introduced zero invented metrics/numbers or unmentioned skills."""
+    after_clean = after.strip()
+    if not after_clean:
+        return False, "empty_output"
+    if after_clean.lower() == before.strip().lower():
+        return False, "unchanged"
+    if len(after_clean) > max(260, int(len(before) * 2.5)):
+        return False, "excessive_length"
+
+    # 1. Reject any newly invented numbers / percentages / quantities
+    before_nums = {_normalize_number(n) for n in _NUMBER_TOKEN_RE.findall(before)}
+    after_nums = {_normalize_number(n) for n in _NUMBER_TOKEN_RE.findall(after_clean)}
+    invented_nums = after_nums - before_nums
+    if invented_nums:
+        return False, f"invented_numbers:{','.join(sorted(invented_nums))}"
+
+    # 2. Reject any newly introduced taxonomy skills not already present in the resume
+    before_skills, _ = extract_skills(before)
+    after_skills, _ = extract_skills(after_clean)
+    permitted = {s.lower() for s in allowed_skills} | {s.lower() for s in before_skills}
+    invented_skills = [s for s in after_skills if s.lower() not in permitted]
+    if invented_skills:
+        return False, f"invented_skills:{','.join(invented_skills)}"
+
+    return True, "ok"
+
+
+def rule_based_rewrite_bullet(bullet: str) -> str:
+    """Deterministically strengthen weak starter verbs while preserving 100% of original facts."""
+    cleaned = bullet.strip()
+    if not cleaned:
+        return ""
+
+    rewritten = cleaned
+    for pattern, replacement in WEAK_STARTER_PATTERNS:
+        if pattern.search(cleaned):
+            rewritten = pattern.sub(replacement, cleaned, count=1)
+            break
+
+    rewritten = re.sub(r"\s+", " ", rewritten).strip()
+    if rewritten and rewritten[0].islower():
+        rewritten = rewritten[0].upper() + rewritten[1:]
+    if rewritten and rewritten[-1] not in ".!?":
+        rewritten += "."
+
+    # If the bullet already used a strong verb (flagged only for missing metric), keep wording intact
+    if rewritten.lower().rstrip(".") == cleaned.lower().rstrip("."):
+        return f"{rewritten.rstrip('.')} (add verified scope or measurable outcome)."
+    return rewritten
 
 
 def call_llm_provider(
@@ -143,42 +205,61 @@ def rewrite_weak_bullets(
     env: EnvSettings | None = None,
     http_client: httpx.Client | None = None,
 ) -> list[BulletRewrite]:
-    """Rewrite detected weak bullets via the active configured LLM provider."""
+    """Rewrite weak bullets via configured LLM with fabrication guardrail and rule fallback."""
     weak_items = find_weak_bullets(sections, max_items=max_bullets)
     if not weak_items:
         return []
 
     settings = env or get_env_settings()
     provider, api_key, model = settings.get_active_llm()
-    if not (provider and api_key and model):
-        return []
+    use_llm = bool(provider and api_key and model)
 
     rewrites: list[BulletRewrite] = []
     for section_label, bullet, _ in weak_items:
-        prompt = build_rewrite_prompt(bullet, resume_skills, target_title=target_title)
-        try:
-            rewritten = call_llm_provider(
-                provider=provider,
-                api_key=api_key,
-                model=model,
-                system_prompt=SYSTEM_PROMPT,
-                user_prompt=prompt,
-                http_client=http_client,
-            )
-        except Exception:
-            continue
+        rewritten: str | None = None
+        used_provider = "rule_fallback"
+        note = (
+            "Rule-based action-verb suggestion preserving existing resume facts. "
+            "Review before using."
+        )
 
-        if rewritten and rewritten.lower() != bullet.lower():
+        if use_llm and provider and api_key and model:
+            prompt = build_rewrite_prompt(bullet, resume_skills, target_title=target_title)
+            try:
+                candidate = call_llm_provider(
+                    provider=provider,
+                    api_key=api_key,
+                    model=model,
+                    system_prompt=SYSTEM_PROMPT,
+                    user_prompt=prompt,
+                    http_client=http_client,
+                )
+                is_safe, _reason = passes_fabrication_guardrail(
+                    before=bullet,
+                    after=candidate,
+                    allowed_skills=resume_skills,
+                )
+                if is_safe:
+                    rewritten = candidate
+                    used_provider = provider
+                    note = (
+                        f"Rewritten via {provider.title()} using only verified resume facts. "
+                        "Review before using."
+                    )
+            except Exception:
+                rewritten = None
+
+        if not rewritten:
+            rewritten = rule_based_rewrite_bullet(bullet)
+
+        if rewritten:
             rewrites.append(
                 BulletRewrite(
                     section=section_label,
                     before=bullet,
                     after=rewritten,
-                    note=(
-                        f"Rewritten via {provider.title()} using only stated resume facts. "
-                        "Review before using."
-                    ),
-                    provider=provider,
+                    note=note,
+                    provider=used_provider,
                 )
             )
 

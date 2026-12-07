@@ -18,7 +18,12 @@ from app.models.schemas import (
     SkillsBreakdown,
 )
 from app.sections.detector import detect_sections
-from app.suggestions.llm_rewriter import call_llm_provider, rewrite_weak_bullets
+from app.suggestions.llm_rewriter import (
+    call_llm_provider,
+    passes_fabrication_guardrail,
+    rewrite_weak_bullets,
+    rule_based_rewrite_bullet,
+)
 from app.suggestions.rules import find_weak_bullets, generate_rule_suggestions
 
 
@@ -210,3 +215,96 @@ Data Analyst Intern
 def test_call_llm_provider_rejects_unknown_provider() -> None:
     with pytest.raises(ValueError, match="Unsupported LLM provider"):
         call_llm_provider("unknown_llm", "key", "model", "sys", "user")
+
+
+# ---------------------------------------------------------------------------
+# Fabrication Guardrail & Deterministic Rule-Based Fallback Tests (Commit 24)
+# ---------------------------------------------------------------------------
+def test_fabrication_guardrail_rejects_invented_metrics_and_unmentioned_skills() -> None:
+    before = "Worked on churn prediction model using Python."
+
+    ok_metric, reason_metric = passes_fabrication_guardrail(
+        before=before,
+        after="Developed a Python churn prediction model that boosted retention by 35%.",
+        allowed_skills=["Python", "SQL"],
+    )
+    assert ok_metric is False
+    assert reason_metric.startswith("invented_numbers")
+
+    ok_skill, reason_skill = passes_fabrication_guardrail(
+        before=before,
+        after="Developed a Python churn prediction model deployed on Kubernetes.",
+        allowed_skills=["Python", "SQL"],
+    )
+    assert ok_skill is False
+    assert reason_skill.startswith("invented_skills")
+
+    ok_safe, reason_safe = passes_fabrication_guardrail(
+        before=before,
+        after="Developed a customer churn prediction model in Python.",
+        allowed_skills=["Python", "SQL"],
+    )
+    assert ok_safe is True
+    assert reason_safe == "ok"
+
+
+def test_rewriter_falls_back_to_rules_when_no_key_on_timeout_or_hallucination() -> None:
+    resume = """
+EXPERIENCE
+Data Analyst Intern
+- Worked on churn prediction model using Python.
+- Made dashboards in Tableau for sales reporting.
+"""
+    sections = detect_sections(resume)
+
+    # 1. No API key configured -> deterministic rule fallback
+    no_key_env = EnvSettings(llm_provider="", groq_api_key="")
+    fallback_rewrites = rewrite_weak_bullets(
+        sections=sections,
+        resume_skills=["Python", "Tableau"],
+        env=no_key_env,
+    )
+    assert len(fallback_rewrites) == 2
+    assert all(r.provider == "rule_fallback" for r in fallback_rewrites)
+    assert fallback_rewrites[0].after.startswith("Developed")
+    assert fallback_rewrites[1].after.startswith("Built")
+
+    # 2. Provider timeout -> deterministic rule fallback (never crashes)
+    def timeout_handler(_request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("provider timed out")
+
+    groq_env = EnvSettings(llm_provider="groq", groq_api_key="test-key")
+    with httpx.Client(transport=httpx.MockTransport(timeout_handler)) as mock_client:
+        timeout_rewrites = rewrite_weak_bullets(
+            sections=sections,
+            resume_skills=["Python", "Tableau"],
+            env=groq_env,
+            http_client=mock_client,
+        )
+    assert len(timeout_rewrites) == 2
+    assert all(r.provider == "rule_fallback" for r in timeout_rewrites)
+
+    # 3. Hallucinated LLM response (invents 48% & Kubernetes) -> rejected -> rule fallback
+    hallucinated = {
+        "choices": [
+            {
+                "message": {
+                    "content": "Engineered a Kubernetes pipeline increasing revenue by 48%."
+                }
+            }
+        ]
+    }
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda _r: httpx.Response(200, content=json.dumps(hallucinated)))
+    ) as mock_client:
+        guarded = rewrite_weak_bullets(
+            sections=sections,
+            resume_skills=["Python", "Tableau"],
+            env=groq_env,
+            http_client=mock_client,
+        )
+    assert len(guarded) == 2
+    assert all(r.provider == "rule_fallback" for r in guarded)
+    assert "48%" not in guarded[0].after
+    assert "Kubernetes" not in guarded[0].after
+    assert rule_based_rewrite_bullet("Helped with SQL cleaning").startswith("Contributed to")
