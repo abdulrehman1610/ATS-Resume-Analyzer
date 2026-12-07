@@ -2,12 +2,14 @@
 
 import numpy as np
 
+from app.matching.coverage import compute_skill_coverage, run_hybrid_matching
 from app.matching.lexical import (
     compute_bm25_normalized,
     compute_lexical_similarity,
     compute_tfidf_cosine,
 )
 from app.matching.semantic import compute_semantic_similarity
+from app.models.schemas import JDRequirements
 from app.sections.detector import detect_sections
 
 
@@ -152,3 +154,105 @@ def test_semantic_similarity_falls_back_to_raw_text_when_no_sections_detected() 
 
     assert "full_resume" in result.section_scores
     assert result.normalized_semantic > 0.80
+
+
+# ---------------------------------------------------------------------------
+# Skill Coverage & Unified Hybrid Matching Tests (Commit 18)
+# ---------------------------------------------------------------------------
+def test_skill_coverage_awards_exact_and_partial_semantic_credit() -> None:
+    jd = JDRequirements(
+        target_title="Junior Data Scientist",
+        required_skills=["Python", "SQL", "Docker", "Kubernetes"],
+        preferred_skills=["MLflow", "AWS"],
+        all_skills=["Python", "SQL", "Docker", "Kubernetes", "MLflow", "AWS"],
+    )
+    # Candidate matches Python & SQL exactly, has 'Container' (near-matches Docker/Kubernetes/MLflow/AWS in fake embedder)
+    # Use a dedicated skill embedder with exact known cosine pairs
+    class _SkillPairEmbedder:
+        VECS = {
+            "python": np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32),
+            "sql": np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float32),
+            "podman": np.array([0.0, 0.0, 0.92, 0.39], dtype=np.float32),
+            "docker": np.array([0.0, 0.0, 0.99, 0.14], dtype=np.float32),  # dot with podman ~ 0.96 > 0.80
+            "kubernetes": np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32),  # dot with podman = 0.39 <= 0.80
+            "mlflow": np.array([0.1, 0.1, 0.0, 0.0], dtype=np.float32),
+            "aws": np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32),
+        }
+
+        def encode(self, texts: list[str]) -> np.ndarray:
+            rows = []
+            for t in texts:
+                v = self.VECS.get(t.lower(), np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float32))
+                n = float(np.linalg.norm(v))
+                rows.append(v / n if n > 0 else v)
+            return np.vstack(rows)
+
+    cov = compute_skill_coverage(
+        resume_skills=["Python", "SQL", "Podman"],
+        jd=jd,
+        embedder=_SkillPairEmbedder(),
+    )
+
+    assert cov.matched == ["Python", "SQL"]
+    assert len(cov.partial) == 1
+    assert cov.partial[0].jdTerm == "Docker"
+    assert cov.partial[0].resumeTerm == "Podman"
+    assert cov.partial[0].similarity > 0.80
+    assert cov.missing_required == ["Kubernetes"]
+    assert set(cov.missing_preferred) == {"MLflow", "AWS"}
+    # Required credit = (1 + 1 + 0.5) / 4 = 0.625; Preferred = 0.0 -> 0.75 * 0.625 = 0.4688
+    assert cov.required_coverage == 0.625
+    assert cov.preferred_coverage == 0.0
+    assert abs(cov.weighted_coverage - 0.4688) < 0.001
+
+
+def test_skill_coverage_gives_full_weight_to_required_when_no_preferred_skills() -> None:
+    jd = JDRequirements(
+        required_skills=["Python", "FastAPI"],
+        preferred_skills=[],
+        all_skills=["Python", "FastAPI"],
+    )
+    cov = compute_skill_coverage(
+        resume_skills=["Python", "FastAPI"],
+        jd=jd,
+        embedder=_DeterministicConceptEmbedder(),
+    )
+
+    assert cov.required_coverage == 1.0
+    assert cov.weighted_coverage == 1.0
+    assert cov.missing_required == []
+
+
+def test_run_hybrid_matching_combines_lexical_semantic_and_coverage() -> None:
+    resume = """
+EXPERIENCE
+Data Analyst
+- Built Python machine learning churn models with SQL and Pandas.
+SKILLS
+Python, SQL, Pandas
+"""
+    jd_text = "Data Scientist requiring Python, SQL, Pandas, and Docker for predictive modeling."
+    jd = JDRequirements(
+        required_skills=["Python", "SQL", "Pandas", "Docker"],
+        preferred_skills=[],
+        all_skills=["Python", "SQL", "Pandas", "Docker"],
+    )
+    sections = detect_sections(resume)
+    fake = _DeterministicConceptEmbedder()
+
+    result = run_hybrid_matching(
+        sections=sections,
+        raw_text=resume,
+        resume_skills=["Python", "SQL", "Pandas"],
+        jd=jd,
+        jd_text=jd_text,
+        embedder=fake,
+    )
+
+    expected_hybrid = round(
+        0.70 * result.semantic.normalized_semantic + 0.30 * result.lexical.combined_lexical,
+        4,
+    )
+    assert result.hybrid_relevance == expected_hybrid
+    assert result.skill_coverage.matched == ["Python", "SQL", "Pandas"]
+    assert result.skill_coverage.missing_required == ["Docker"]
