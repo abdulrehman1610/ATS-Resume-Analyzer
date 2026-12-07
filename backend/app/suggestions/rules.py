@@ -33,20 +33,33 @@ _METRIC_RE = re.compile(r"\b\d+(?:\.\d+)?(?:\s*%|\s*x|\+|k|m|ms|s|gb|tb)?\b|\$\d
 def find_weak_bullets(
     sections: SectionDetectionResult,
     max_items: int = 4,
+    include_polish_fallback: bool = False,
 ) -> list[tuple[str, str, list[str]]]:
     """Identify Experience/Projects bullets with weak starter verbs or missing outcomes.
+
+    When include_polish_fallback=True (used for explicit rewrite requests), also selects
+    unquantified or descriptive bullets/sentences so strong resumes still receive polish options.
 
     Returns:
         List of (section_label, bullet_text, reasons) ordered with weak-verb bullets first.
     """
     candidates: list[tuple[int, str, str, list[str]]] = []
+    fallback_pool: list[tuple[int, str, str, list[str]]] = []
 
     for key, label in (("experience", "Experience"), ("projects", "Projects")):
         sec = sections.sections.get(key)
-        if not sec or not sec.bullets:
+        if not sec:
             continue
 
-        for bullet in sec.bullets:
+        # Prefer explicit bullet points; fall back to descriptive lines if CV uses plain paragraphs
+        items = list(sec.bullets)
+        if not items and include_polish_fallback and sec.text:
+            for raw_line in sec.text.splitlines():
+                ln = raw_line.strip()
+                if len(ln.split()) >= 8 and not ln.isupper():
+                    items.append(ln)
+
+        for bullet in items:
             cleaned = bullet.strip()
             if len(cleaned) < 12:
                 continue
@@ -58,14 +71,19 @@ def find_weak_bullets(
 
             if has_weak_verb:
                 reasons.append("weak_verb")
-            if not has_metric and word_count < 14:
+            if not has_metric and (word_count < 14 or include_polish_fallback):
                 reasons.append("no_metric")
 
             if reasons:
                 priority = 0 if has_weak_verb else 1
                 candidates.append((priority, label, cleaned, reasons))
+            elif include_polish_fallback:
+                fallback_pool.append((2, label, cleaned, ["polish"]))
 
     candidates.sort(key=lambda item: item[0])
+    if include_polish_fallback and not candidates and fallback_pool:
+        candidates = fallback_pool[: min(2, max_items)]
+
     return [(label, text, reasons) for _, label, text, reasons in candidates[:max_items]]
 
 

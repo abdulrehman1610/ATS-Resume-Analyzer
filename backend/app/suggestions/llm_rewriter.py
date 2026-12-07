@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 import re
+import time
 
 import httpx
 
@@ -10,6 +12,8 @@ from app.core.config import EnvSettings, get_env_settings
 from app.extraction.skills import extract_skills
 from app.models.schemas import BulletRewrite, SectionDetectionResult
 from app.suggestions.rules import WEAK_STARTER_PATTERNS, find_weak_bullets
+
+logger = logging.getLogger("uvicorn.error")
 
 SYSTEM_PROMPT = (
     "You are an expert ATS resume editor. Rewrite a single weak resume bullet point "
@@ -208,16 +212,28 @@ def rewrite_weak_bullets(
     http_client: httpx.Client | None = None,
 ) -> list[BulletRewrite]:
     """Rewrite weak bullets via configured LLM with fabrication guardrail and rule fallback."""
-    weak_items = find_weak_bullets(sections, max_items=max_bullets)
+    weak_items = find_weak_bullets(
+        sections,
+        max_items=max_bullets,
+        include_polish_fallback=True,
+    )
     if not weak_items:
+        logger.info("[LLM Rewriter] No candidate bullets found in Experience/Projects; skipping.")
         return []
 
     settings = env or get_env_settings()
     provider, api_key, model = settings.get_active_llm()
     use_llm = bool(provider and api_key and model)
 
+    logger.info(
+        "[LLM Rewriter] Starting %d bullet rewrite(s) | mode=%s | model=%s",
+        len(weak_items),
+        provider if use_llm else "rule_fallback",
+        model if use_llm else "deterministic",
+    )
+
     rewrites: list[BulletRewrite] = []
-    for section_label, bullet, _ in weak_items:
+    for idx, (section_label, bullet, _reasons) in enumerate(weak_items, start=1):
         rewritten: str | None = None
         used_provider = "rule_fallback"
         note = (
@@ -227,6 +243,7 @@ def rewrite_weak_bullets(
 
         if use_llm and provider and api_key and model:
             prompt = build_rewrite_prompt(bullet, resume_skills, target_title=target_title)
+            t0 = time.perf_counter()
             try:
                 candidate = call_llm_provider(
                     provider=provider,
@@ -236,7 +253,8 @@ def rewrite_weak_bullets(
                     user_prompt=prompt,
                     http_client=http_client,
                 )
-                is_safe, _reason = passes_fabrication_guardrail(
+                elapsed_ms = round((time.perf_counter() - t0) * 1000)
+                is_safe, reason = passes_fabrication_guardrail(
                     before=bullet,
                     after=candidate,
                     allowed_skills=resume_skills,
@@ -248,11 +266,57 @@ def rewrite_weak_bullets(
                         f"Rewritten via {provider.title()} using only verified resume facts. "
                         "Review before using."
                     )
-            except Exception:
+                    logger.info(
+                        "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=PASS\n"
+                        "  Before: %s\n"
+                        "  After : %s",
+                        idx,
+                        len(weak_items),
+                        section_label,
+                        provider,
+                        elapsed_ms,
+                        bullet,
+                        rewritten,
+                    )
+                else:
+                    logger.warning(
+                        "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=REJECTED (%s) -> rule_fallback\n"
+                        "  Raw LLM output: %s",
+                        idx,
+                        len(weak_items),
+                        section_label,
+                        provider,
+                        elapsed_ms,
+                        reason,
+                        candidate,
+                    )
+            except Exception as exc:
+                elapsed_ms = round((time.perf_counter() - t0) * 1000)
+                err_msg = str(exc).replace(api_key, "***")
+                logger.warning(
+                    "[LLM Rewriter] (%d/%d) [%s] provider=%s FAILED (%d ms): %s: %s -> rule_fallback",
+                    idx,
+                    len(weak_items),
+                    section_label,
+                    provider,
+                    elapsed_ms,
+                    type(exc).__name__,
+                    err_msg,
+                )
                 rewritten = None
 
         if not rewritten:
             rewritten = rule_based_rewrite_bullet(bullet)
+            logger.info(
+                "[LLM Rewriter] (%d/%d) [%s] provider=rule_fallback\n"
+                "  Before: %s\n"
+                "  After : %s",
+                idx,
+                len(weak_items),
+                section_label,
+                bullet,
+                rewritten,
+            )
 
         if rewritten:
             rewrites.append(

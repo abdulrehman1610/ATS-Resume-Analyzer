@@ -14,6 +14,22 @@ from app.models.schemas import LayoutFlags, ParsedDocument
 
 _W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 _A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+_ALREADY_BULLETED_RE = re.compile(r"^(?:[\u2022\u2023\u25e6\u2043\u25aa\u25b8\u25ba\-\*\–\—•·]+)\s+")
+
+
+def _is_word_list_paragraph(p_element) -> bool:
+    """Detect native Microsoft Word bullet/numbered list items (<w:numPr> or List style)."""
+    p_pr = p_element.find(f"{{{_W_NS}}}pPr")
+    if p_pr is None:
+        return False
+    if p_pr.find(f"{{{_W_NS}}}numPr") is not None:
+        return True
+    p_style = p_pr.find(f"{{{_W_NS}}}pStyle")
+    if p_style is not None:
+        style_val = (p_style.get(qn("w:val")) or "").lower()
+        if "list" in style_val or "bullet" in style_val:
+            return True
+    return False
 
 
 def _collect_run_fonts(element, fonts: set[str]) -> None:
@@ -119,7 +135,10 @@ def parse_docx(data: bytes, filename: str = "resume.docx") -> ParsedDocument:
             _collect_run_fonts(child, fonts_used)
             text = "".join(t.text or "" for t in child.iter(f"{{{_W_NS}}}t")).strip()
             if text:
-                lines.append(text)
+                if _is_word_list_paragraph(child) and not _ALREADY_BULLETED_RE.match(text):
+                    lines.append(f"- {text}")
+                else:
+                    lines.append(text)
         elif tag == f"{{{_W_NS}}}tbl":
             _collect_run_fonts(child, fonts_used)
             tbl_lines = _extract_table_lines(child)

@@ -184,6 +184,7 @@ def test_parse_docx_extracts_body_paragraphs_and_header_footer() -> None:
     doc.add_paragraph("Ali Raza")
     doc.add_paragraph("EXPERIENCE")
     doc.add_paragraph("Backend Engineer - Built FastAPI APIs with Python and PostgreSQL.")
+    doc.add_paragraph("Worked on RAG chatbot pipelines using FastAPI.", style="List Bullet")
     doc.add_paragraph("SKILLS")
     doc.add_paragraph("Python, FastAPI, SQL, Docker, Git")
 
@@ -194,6 +195,7 @@ def test_parse_docx_extracts_body_paragraphs_and_header_footer() -> None:
     assert parsed.page_count == 1
     assert parsed.layout.has_tables is False
     assert "FastAPI" in parsed.raw_text
+    assert "- Worked on RAG chatbot pipelines using FastAPI." in parsed.lines
     assert "ali.raza@example.com" in parsed.layout.header_footer_text
     assert "ali.raza@example.com" not in parsed.raw_text
 
