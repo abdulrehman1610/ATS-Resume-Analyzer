@@ -1,6 +1,7 @@
 """Unit tests for Stage 7 rule-based suggestions and multi-LLM bullet rewriter."""
 
 import json
+import logging
 
 import httpx
 import pytest
@@ -308,3 +309,89 @@ Data Analyst Intern
     assert "48%" not in guarded[0].after
     assert "Kubernetes" not in guarded[0].after
     assert rule_based_rewrite_bullet("Helped with SQL cleaning").startswith("Contributed to")
+
+
+def test_gemini_sends_api_key_in_header_not_query_string() -> None:
+    captured: list[httpx.Request] = []
+    mock_payload = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [{"text": "Engineered a Python churn classifier for weekly analytics."}]
+                }
+            }
+        ]
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        return httpx.Response(200, content=json.dumps(mock_payload))
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as mock_client:
+        result = call_llm_provider(
+            provider="gemini",
+            api_key="super-secret-gemini-key",
+            model="gemini-3.5-flash-lite",
+            system_prompt="sys",
+            user_prompt="user",
+            http_client=mock_client,
+        )
+
+    assert "Engineered" in result
+    assert len(captured) == 1
+    req = captured[0]
+    assert "key=" not in str(req.url)
+    assert "super-secret-gemini-key" not in str(req.url)
+    assert req.headers.get("x-goog-api-key") == "super-secret-gemini-key"
+
+
+def test_production_env_suppresses_resume_bullet_pii_from_logs(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    secret_bullet = "Worked on confidential payroll ledger for Acme Corp in Python."
+    resume = f"EXPERIENCE\nData Analyst\n- {secret_bullet}\n"
+    sections = detect_sections(resume)
+    mock_payload = {
+        "choices": [
+            {"message": {"content": "Developed confidential payroll ledger for Acme Corp in Python."}}
+        ]
+    }
+
+    # Production mode: must NOT log resume bullet text
+    prod_env = EnvSettings(app_env="production", llm_provider="groq", groq_api_key="test-key")
+    with (
+        caplog.at_level(logging.INFO, logger="uvicorn.error"),
+        httpx.Client(
+            transport=httpx.MockTransport(lambda _r: httpx.Response(200, content=json.dumps(mock_payload)))
+        ) as mock_client,
+    ):
+        caplog.clear()
+        rewrite_weak_bullets(
+            sections=sections,
+            resume_skills=["Python"],
+            env=prod_env,
+            http_client=mock_client,
+        )
+    prod_logs = "\n".join(rec.getMessage() for rec in caplog.records)
+    assert "guardrail=PASS" in prod_logs
+    assert "confidential payroll ledger" not in prod_logs
+    assert "Acme Corp" not in prod_logs
+
+    # Development mode: includes Before/After for local inspection
+    dev_env = EnvSettings(app_env="development", llm_provider="groq", groq_api_key="test-key")
+    with (
+        caplog.at_level(logging.INFO, logger="uvicorn.error"),
+        httpx.Client(
+            transport=httpx.MockTransport(lambda _r: httpx.Response(200, content=json.dumps(mock_payload)))
+        ) as mock_client,
+    ):
+        caplog.clear()
+        rewrite_weak_bullets(
+            sections=sections,
+            resume_skills=["Python"],
+            env=dev_env,
+            http_client=mock_client,
+        )
+    dev_logs = "\n".join(rec.getMessage() for rec in caplog.records)
+    assert "Before:" in dev_logs
+    assert "confidential payroll ledger" in dev_logs

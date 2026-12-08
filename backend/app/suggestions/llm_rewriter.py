@@ -160,11 +160,14 @@ def call_llm_provider(
         if norm == "gemini":
             url = (
                 f"https://generativelanguage.googleapis.com/v1beta/models/"
-                f"{model}:generateContent?key={api_key}"
+                f"{model}:generateContent"
             )
             response = client.post(
                 url,
-                headers={"Content-Type": "application/json"},
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                },
                 json={
                     "systemInstruction": {"parts": [{"text": system_prompt}]},
                     "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -222,6 +225,7 @@ def rewrite_weak_bullets(
         return []
 
     settings = env or get_env_settings()
+    is_dev = settings.app_env.strip().lower() == "development"
     provider, api_key, model = settings.get_active_llm()
     use_llm = bool(provider and api_key and model)
 
@@ -266,30 +270,51 @@ def rewrite_weak_bullets(
                         f"Rewritten via {provider.title()} using only verified resume facts. "
                         "Review before using."
                     )
-                    logger.info(
-                        "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=PASS\n"
-                        "  Before: %s\n"
-                        "  After : %s",
-                        idx,
-                        len(weak_items),
-                        section_label,
-                        provider,
-                        elapsed_ms,
-                        bullet,
-                        rewritten,
-                    )
+                    if is_dev:
+                        logger.info(
+                            "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=PASS\n"
+                            "  Before: %s\n"
+                            "  After : %s",
+                            idx,
+                            len(weak_items),
+                            section_label,
+                            provider,
+                            elapsed_ms,
+                            bullet,
+                            rewritten,
+                        )
+                    else:
+                        logger.info(
+                            "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=PASS",
+                            idx,
+                            len(weak_items),
+                            section_label,
+                            provider,
+                            elapsed_ms,
+                        )
                 else:
-                    logger.warning(
-                        "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=REJECTED (%s) -> rule_fallback\n"
-                        "  Raw LLM output: %s",
-                        idx,
-                        len(weak_items),
-                        section_label,
-                        provider,
-                        elapsed_ms,
-                        reason,
-                        candidate,
-                    )
+                    if is_dev:
+                        logger.warning(
+                            "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=REJECTED (%s) -> rule_fallback\n"
+                            "  Raw LLM output: %s",
+                            idx,
+                            len(weak_items),
+                            section_label,
+                            provider,
+                            elapsed_ms,
+                            reason,
+                            candidate,
+                        )
+                    else:
+                        logger.warning(
+                            "[LLM Rewriter] (%d/%d) [%s] provider=%s (%d ms) | guardrail=REJECTED (%s) -> rule_fallback",
+                            idx,
+                            len(weak_items),
+                            section_label,
+                            provider,
+                            elapsed_ms,
+                            reason,
+                        )
             except Exception as exc:
                 elapsed_ms = round((time.perf_counter() - t0) * 1000)
                 err_msg = str(exc).replace(api_key, "***")
@@ -307,16 +332,24 @@ def rewrite_weak_bullets(
 
         if not rewritten:
             rewritten = rule_based_rewrite_bullet(bullet)
-            logger.info(
-                "[LLM Rewriter] (%d/%d) [%s] provider=rule_fallback\n"
-                "  Before: %s\n"
-                "  After : %s",
-                idx,
-                len(weak_items),
-                section_label,
-                bullet,
-                rewritten,
-            )
+            if is_dev:
+                logger.info(
+                    "[LLM Rewriter] (%d/%d) [%s] provider=rule_fallback\n"
+                    "  Before: %s\n"
+                    "  After : %s",
+                    idx,
+                    len(weak_items),
+                    section_label,
+                    bullet,
+                    rewritten,
+                )
+            else:
+                logger.info(
+                    "[LLM Rewriter] (%d/%d) [%s] provider=rule_fallback",
+                    idx,
+                    len(weak_items),
+                    section_label,
+                )
 
         if rewritten:
             rewrites.append(
