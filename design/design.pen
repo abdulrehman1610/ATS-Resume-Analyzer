@@ -1994,6 +1994,3401 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "yhTm6",
+          "x": -699,
+          "y": 1073,
+          "name": "02 Landing — Mobile (390)",
+          "clip": true,
+          "width": 390,
+          "fill": "$color.background",
+          "layout": "vertical",
+          "gap": 32,
+          "padding": [
+            16,
+            16,
+            40,
+            16
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "egQ3g",
+              "name": "Mobile Hero",
+              "clip": true,
+              "width": "fill_container",
+              "fill": [
+                "$color.brand",
+                {
+                  "type": "image",
+                  "enabled": true,
+                  "url": "images/hero-bg.jpg",
+                  "mode": "cover"
+                }
+              ],
+              "cornerRadius": "$radius.container",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "c6oyO",
+                  "name": "Hero Content",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    16,
+                    16,
+                    0,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Z4XIi",
+                      "name": "Hero Top Bar",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nzVbX",
+                          "name": "Hero Brand",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bIokh",
+                              "name": "Hero Brand Logo",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "$color.surface",
+                              "cornerRadius": "$radius.sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "JvPbD",
+                                  "name": "Icon / file-check",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-check",
+                                  "library": "lucide",
+                                  "fill": "$color.brand"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "AjYjZ",
+                              "name": "Hero Brand Name",
+                              "fill": "$color.surface",
+                              "content": "ATS Resume Analyzer",
+                              "lineHeight": 1.2,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 13,
+                              "fontWeight": "$font.weight-bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ooy4X",
+                          "name": "Hero Menu Button",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$color.brand-glass",
+                          "cornerRadius": "$radius.pill",
+                          "stroke": "$color.brand-glass-stroke",
+                          "strokeWidth": "$stroke.thin",
+                          "strokeAlignment": "inner",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "q50PV",
+                              "name": "Icon / menu",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "menu",
+                              "library": "lucide",
+                              "fill": "$color.surface"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "f0AcOl",
+                      "name": "Hero Headline",
+                      "fill": "$color.surface",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#0B0B0F33",
+                        "offset": {
+                          "x": 0,
+                          "y": 2
+                        },
+                        "blur": 10
+                      },
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "KNOW YOUR SCORE",
+                      "lineHeight": 0.85,
+                      "fontFamily": "$font.display",
+                      "fontSize": 68,
+                      "fontWeight": "$font.weight-extrabold",
+                      "letterSpacing": -1
+                    },
+                    {
+                      "type": "text",
+                      "id": "RcUYf",
+                      "name": "Hero Subcopy",
+                      "fill": "$color.surface",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 1
+                        },
+                        "blur": 4
+                      },
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Score your resume against any job description across five weighted criteria — every point explained, never guessed.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xZ3Jb",
+                      "name": "Hero CTA Row",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "i4taP",
+                          "name": "Hero Primary CTA",
+                          "width": "fill_container",
+                          "height": 46,
+                          "fill": "$color.surface",
+                          "cornerRadius": "$radius.pill",
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zLmGJ",
+                              "name": "Label",
+                              "fill": "$color.ink",
+                              "content": "Analyze resume",
+                              "lineHeight": 1.2,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 14,
+                              "fontWeight": "$font.weight-semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Br4Wg",
+                          "name": "Hero Secondary CTA",
+                          "width": "fill_container",
+                          "height": 46,
+                          "fill": "$color.brand-glass",
+                          "cornerRadius": "$radius.pill",
+                          "stroke": "$color.brand-glass-stroke",
+                          "strokeWidth": "$stroke.thin",
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "J6FMj5",
+                              "name": "Label",
+                              "fill": "$color.surface",
+                              "content": "Try a sample",
+                              "lineHeight": 1.2,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 14,
+                              "fontWeight": "$font.weight-semibold"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "LL9TL",
+                  "name": "Hero Visual",
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": 333,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UjdXw",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Hero Hand & Resumes",
+                      "width": 358,
+                      "height": 333,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/hero-hand-mobile.png",
+                        "mode": "cover"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q0p5I",
+                      "x": 16,
+                      "y": 16,
+                      "name": "Hero Score Callout Group",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Z8yufI",
+                          "name": "Hero Score Badge",
+                          "fill": "$color.ink",
+                          "cornerRadius": "$radius.card",
+                          "stroke": "$color.surface",
+                          "strokeWidth": "$stroke.medium",
+                          "strokeAlignment": "inner",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "$color.shadow-strong",
+                            "offset": {
+                              "x": 0,
+                              "y": 4
+                            },
+                            "blur": 16
+                          },
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "PkEXx",
+                              "name": "Score Numbers",
+                              "gap": 4,
+                              "alignItems": "end",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "cRW51",
+                                  "name": "Score Value",
+                                  "fill": "$color.surface",
+                                  "content": "72",
+                                  "lineHeight": 0.9,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 32,
+                                  "fontWeight": "$font.weight-bold"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "LQbXX",
+                                  "name": "Score Total",
+                                  "fill": "$color.brand-on-dark",
+                                  "content": "/ 100",
+                                  "lineHeight": 1.1,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 14,
+                                  "fontWeight": "$font.weight-medium"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Dxf6k",
+                              "name": "Score Breakdown",
+                              "fill": "$color.brand-tint",
+                              "content": "Skills 26/35 · Format -5",
+                              "lineHeight": 1.1,
+                              "fontFamily": "$font.mono",
+                              "fontSize": 12,
+                              "fontWeight": "$font.weight-medium"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y428z",
+                          "name": "Hero Format Penalty Pill",
+                          "fill": "$color.penalty-soft",
+                          "cornerRadius": "$radius.card-sm",
+                          "stroke": "$color.penalty",
+                          "strokeWidth": "$stroke.thin",
+                          "strokeAlignment": "inner",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "$color.shadow",
+                            "offset": {
+                              "x": 0,
+                              "y": 2
+                            },
+                            "blur": 12
+                          },
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            8,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "eDdwE",
+                              "name": "Penalty Label",
+                              "fill": "$color.penalty",
+                              "content": "-5 · Two-column layout detected",
+                              "lineHeight": 1.1,
+                              "fontFamily": "$font.mono",
+                              "fontSize": 12,
+                              "fontWeight": "$font.weight-bold"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "wnNpG",
+              "name": "Mobile Sample Card",
+              "width": "fill_container",
+              "fill": "$color.surface",
+              "cornerRadius": "$radius.card",
+              "stroke": "$color.border",
+              "strokeWidth": "$stroke.thin",
+              "strokeAlignment": "inner",
+              "gap": 16,
+              "padding": [
+                16,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Iz93v",
+                  "name": "Sample Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "qLSpB",
+                      "name": "Sample Title",
+                      "fill": "$color.ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Sample: Junior Data Scientist, score 72",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fPH3J",
+                      "name": "Sample Meta",
+                      "fill": "$color.text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Skills 26/35 · Relevance 18/25 · Format 13/20",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 12,
+                      "fontWeight": "$font.weight-regular"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e8c9lW",
+                  "name": "Sample Action Circle",
+                  "width": 38,
+                  "height": 38,
+                  "fill": "$color.brand-soft",
+                  "cornerRadius": "$radius.pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "GiL4d",
+                      "name": "Icon / arrow-up-right",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "arrow-up-right",
+                      "library": "lucide",
+                      "fill": "$color.brand"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "a0Vcg",
+              "name": "Section 2 / Format & Philosophy",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "BN8f6",
+                  "name": "Tag / Explained",
+                  "fill": "$color.surface",
+                  "cornerRadius": "$radius.pill",
+                  "stroke": "$color.border",
+                  "strokeWidth": "$stroke.thin",
+                  "strokeAlignment": "inner",
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CVz5f",
+                      "name": "Tag Label",
+                      "fill": "$color.text-secondary",
+                      "content": "Explained, not guessed",
+                      "lineHeight": 1.3,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 12,
+                      "fontWeight": "$font.weight-medium"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "M7K83",
+                  "name": "Two-Tone Headline",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "uBhd6",
+                      "name": "Headline Line 1",
+                      "fill": "$color.ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Build a resume an ATS can read",
+                      "lineHeight": 1.15,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 28,
+                      "fontWeight": "$font.weight-semibold",
+                      "letterSpacing": -0.5
+                    },
+                    {
+                      "type": "text",
+                      "id": "QpFZc",
+                      "name": "Headline Line 2",
+                      "fill": "$color.muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "and a recruiter wants to read.",
+                      "lineHeight": 1.15,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 28,
+                      "fontWeight": "$font.weight-semibold",
+                      "letterSpacing": -0.5
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "M3fedx",
+                  "name": "Format Intro Copy",
+                  "fill": "$color.text-secondary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Inspect how automated parsers actually read your layout, headings, and columns—so hidden formatting bugs never silently sink an otherwise strong application.",
+                  "lineHeight": 1.55,
+                  "fontFamily": "$font.ui",
+                  "fontSize": 14,
+                  "fontWeight": "$font.weight-regular"
+                },
+                {
+                  "type": "frame",
+                  "id": "G3zO9z",
+                  "name": "Format Check Close-up",
+                  "width": "fill_container",
+                  "fill": "$color.ink",
+                  "cornerRadius": "$radius.card",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$color.shadow",
+                    "offset": {
+                      "x": 0,
+                      "y": 2
+                    },
+                    "blur": 12
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "p2m5gY",
+                      "name": "Parser Header",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZxlyG",
+                          "name": "Parser Header Label",
+                          "fill": "$color.brand-on-dark",
+                          "content": "ATS PARSER VIEW · FORMAT",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 10,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZeMOd",
+                          "name": "Format Score Tag",
+                          "fill": "$color.penalty",
+                          "cornerRadius": "$radius.pill",
+                          "padding": [
+                            4,
+                            8
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "O07RpY",
+                              "name": "Format Score",
+                              "fill": "$color.surface",
+                              "content": "13 / 20 (-7)",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font.mono",
+                              "fontSize": 10,
+                              "fontWeight": "$font.weight-bold"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A7GE1z",
+                      "name": "Garbled Stream Block",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card-sm",
+                      "stroke": "$color.penalty",
+                      "strokeWidth": "$stroke.medium",
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "IpbP2",
+                          "name": "Stream Label",
+                          "fill": "$color.penalty",
+                          "content": "EXTRACTED TEXT STREAM (2-COL SKILLS)",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 10,
+                          "fontWeight": "$font.weight-bold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "kglBj",
+                          "name": "Garbled Skills Line",
+                          "fill": "$color.ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Python scikit-learn Pandas NumPy SQL PostgreSQL Tableau Git",
+                          "lineHeight": 1.6,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "McbR4",
+                          "name": "Red Parser Underline",
+                          "fill": "$color.penalty",
+                          "width": "fill_container",
+                          "height": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "kXFHK",
+                          "name": "Stream Note",
+                          "fill": "$color.penalty",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Columns merged across horizontal line break (-5 pts)",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-medium"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Ysmdg",
+                      "name": "Header Note Row",
+                      "width": "fill_container",
+                      "fill": "$color.brand-glass",
+                      "cornerRadius": "$radius.sm",
+                      "stroke": "$color.brand-glass-stroke",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "gap": 8,
+                      "padding": [
+                        8,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "k5ivA",
+                          "name": "Header Note Label",
+                          "fill": "$color.surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Contact email inside PDF header box",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        },
+                        {
+                          "type": "text",
+                          "id": "I9ih9",
+                          "name": "Header Note Points",
+                          "fill": "$color.penalty-tint",
+                          "content": "-2",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-bold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SHuxy",
+                  "name": "Try Sample Button",
+                  "height": 42,
+                  "fill": "$color.ink",
+                  "cornerRadius": "$radius.pill",
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "L3aMm",
+                      "name": "Label",
+                      "fill": "$color.surface",
+                      "content": "Try a sample",
+                      "lineHeight": 1.2,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 14,
+                      "fontWeight": "$font.weight-semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FKqGr",
+                  "name": "Stats Stack",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Mb3Ic",
+                      "name": "Stat / 100 points, every one explained",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "flsJ4",
+                          "name": "Stat Value",
+                          "fill": "$color.ink",
+                          "content": "100 pts",
+                          "lineHeight": 1.1,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 24,
+                          "fontWeight": "$font.weight-bold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "FRaZV",
+                          "name": "Stat Title",
+                          "fill": "$color.ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "100 points, every one explained",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 14,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "lkkIc",
+                          "name": "Stat Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Every deduction links directly to the missing skill, keyword gap, or layout rule.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "RqG3y",
+                      "name": "Stats Divider",
+                      "fill": "$color.border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iQQjV",
+                      "name": "Stat / 5 components",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rEUwL",
+                          "name": "Stat Value",
+                          "fill": "$color.ink",
+                          "content": "5",
+                          "lineHeight": 1.1,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 24,
+                          "fontWeight": "$font.weight-bold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "O83OC",
+                          "name": "Stat Title",
+                          "fill": "$color.ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "5 components",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 14,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "msVYT",
+                          "name": "Stat Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Skills 35, semantic relevance 25, experience 15, education 5, ATS format 20.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "eycfN",
+              "name": "Section 3 / Workflow & Modes",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "S0AfN",
+                  "name": "Overlapping Icon Trio",
+                  "width": 96,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "g9LSU",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Circle Icon 1",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$color.brand",
+                      "cornerRadius": "$radius.pill",
+                      "stroke": "$color.background",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "r0xck",
+                          "name": "Icon / upload",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "upload",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YHRms",
+                      "x": 26,
+                      "y": 0,
+                      "name": "Circle Icon 2",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$color.ink",
+                      "cornerRadius": "$radius.pill",
+                      "stroke": "$color.background",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "DSanq",
+                          "name": "Icon / scan-search",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "scan-search",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b2u7n",
+                      "x": 52,
+                      "y": 0,
+                      "name": "Circle Icon 3",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$color.success",
+                      "cornerRadius": "$radius.pill",
+                      "stroke": "$color.background",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "WiFEt",
+                          "name": "Icon / check",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "gSgck",
+                  "name": "Workflow Headline",
+                  "fill": "$color.ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Upload. Analyze. Fix.",
+                  "lineHeight": 1.1,
+                  "fontFamily": "$font.ui",
+                  "fontSize": 38,
+                  "fontWeight": "$font.weight-bold",
+                  "letterSpacing": -0.5
+                },
+                {
+                  "type": "text",
+                  "id": "xrxXA",
+                  "name": "Workflow Copy",
+                  "fill": "$color.text-secondary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Upload a PDF or DOCX resume and paste any target job description. Inspect every matched skill, recoverable formatting deduction, and tailored bullet rewrite—or rank an entire candidate batch.",
+                  "lineHeight": 1.55,
+                  "fontFamily": "$font.ui",
+                  "fontSize": 16,
+                  "fontWeight": "$font.weight-regular"
+                },
+                {
+                  "type": "frame",
+                  "id": "zgIpJ",
+                  "name": "Analyze My Resume CTA",
+                  "height": 46,
+                  "fill": "$color.ink",
+                  "cornerRadius": "$radius.pill",
+                  "padding": [
+                    0,
+                    24
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Q7dIIc",
+                      "name": "Label",
+                      "fill": "$color.surface",
+                      "content": "Analyze my resume",
+                      "lineHeight": 1.2,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 14,
+                      "fontWeight": "$font.weight-semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HqmCb",
+                  "name": "Mode Cards Stack",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GAYKr",
+                      "name": "Mode Card / Single resume",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.border",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dQBuo",
+                          "name": "Mode Icon",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "$color.brand-soft",
+                          "cornerRadius": "$radius.sm",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "U4OU1i",
+                              "name": "Icon / file-text",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "file-text",
+                              "library": "lucide",
+                              "fill": "$color.brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "hEPdM",
+                          "name": "Mode Title",
+                          "fill": "$color.ink",
+                          "content": "Single resume",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 16,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DpU7T",
+                          "name": "Mode Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "100-point rubric, red-pen format audit, and bullet rewrites.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 13,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nvJAP",
+                      "name": "Mode Card / Rank resumes",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.border",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DcBhu",
+                          "name": "Mode Icon",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "$color.brand-soft",
+                          "cornerRadius": "$radius.sm",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ihTZv",
+                              "name": "Icon / list-ordered",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "list-ordered",
+                              "library": "lucide",
+                              "fill": "$color.brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "DXeSP",
+                          "name": "Mode Title",
+                          "fill": "$color.ink",
+                          "content": "Rank resumes",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 16,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "z7G6vC",
+                          "name": "Mode Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Compare multiple resumes side-by-side against one role.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 13,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "c9GTS",
+                  "name": "Results Visual",
+                  "width": "fill_container",
+                  "fill": "$color.brand-soft",
+                  "cornerRadius": "$radius.container",
+                  "stroke": "$color.border",
+                  "strokeWidth": "$stroke.thin",
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qDhXk",
+                      "name": "Preview Inner Card",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.border",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "$color.shadow",
+                        "offset": {
+                          "x": 0,
+                          "y": 2
+                        },
+                        "blur": 12
+                      },
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "IPz2n",
+                          "name": "Preview Header",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xwyw8",
+                              "name": "Preview Title",
+                              "fill": "$color.ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Junior Data Scientist · Amina_Tariq_Resume.pdf",
+                              "lineHeight": 1.4,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 13,
+                              "fontWeight": "$font.weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CfpRP",
+                              "name": "Preview Score",
+                              "fill": "$color.brand",
+                              "content": "72 / 100 · 4 fixes (+16)",
+                              "lineHeight": 1.4,
+                              "fontFamily": "$font.mono",
+                              "fontSize": 13,
+                              "fontWeight": "$font.weight-bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rvmeD",
+                          "name": "Preview Row / Skills match",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "hMMVj",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "HwNIa",
+                                  "name": "Component Label",
+                                  "fill": "$color.ink",
+                                  "content": "Skills match",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-medium"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "W2Jtes",
+                                  "name": "Points Mono",
+                                  "fill": "$color.ink",
+                                  "content": "26 / 35",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rfrsN",
+                              "name": "Track",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 8,
+                              "fill": "$color.track",
+                              "cornerRadius": "$radius.pill",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius.pill",
+                                  "id": "J9xj0",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill Bar",
+                                  "fill": "$color.brand",
+                                  "width": 218,
+                                  "height": 8
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kRhq1",
+                          "name": "Preview Row / Semantic relevance",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "kYPqk",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ZMm3h",
+                                  "name": "Component Label",
+                                  "fill": "$color.ink",
+                                  "content": "Semantic relevance",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-medium"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "iHA19",
+                                  "name": "Points Mono",
+                                  "fill": "$color.ink",
+                                  "content": "18 / 25",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dJ0rw",
+                              "name": "Track",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 8,
+                              "fill": "$color.track",
+                              "cornerRadius": "$radius.pill",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius.pill",
+                                  "id": "S85uk0",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill Bar",
+                                  "fill": "$color.brand",
+                                  "width": 212,
+                                  "height": 8
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cAZ9z",
+                          "name": "Preview Row / ATS format check",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "EJYHC",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "sttgq",
+                                  "name": "Component Label",
+                                  "fill": "$color.ink",
+                                  "content": "ATS format check",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-medium"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "V0W6A5",
+                                  "name": "Points Mono",
+                                  "fill": "$color.ink",
+                                  "content": "13 / 20",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WPSsg",
+                              "name": "Track",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 8,
+                              "fill": "$color.track",
+                              "cornerRadius": "$radius.pill",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius.pill",
+                                  "id": "a4hZQE",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill Bar",
+                                  "fill": "$color.penalty",
+                                  "width": 191,
+                                  "height": 8
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oGdDv",
+                          "name": "Preview Fix Row",
+                          "width": "fill_container",
+                          "fill": "$color.surface-subtle",
+                          "cornerRadius": "$radius.card-sm",
+                          "stroke": "$color.border",
+                          "strokeWidth": "$stroke.thin",
+                          "strokeAlignment": "inner",
+                          "gap": 12,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qhM4z",
+                              "name": "Points Badge",
+                              "fill": "$color.success-tint",
+                              "cornerRadius": "$radius.sm",
+                              "padding": [
+                                4,
+                                8
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Aszff",
+                                  "name": "Recoverable Points",
+                                  "fill": "$color.success",
+                                  "content": "+5",
+                                  "lineHeight": 1.2,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SX7bU",
+                              "name": "Fix Copy",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Mfq3S",
+                                  "name": "Fix Title",
+                                  "fill": "$color.ink",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Convert two-column skills table to a single list",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-semibold"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "QCEGb",
+                                  "name": "Fix One Line",
+                                  "fill": "$color.text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Restores parser reading order across all 14 skills.",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 11,
+                                  "fontWeight": "$font.weight-regular"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vI2gp",
+                      "name": "Results Overlay Card",
+                      "width": "fill_container",
+                      "fill": "$color.overlay-dark",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.brand-glass-stroke",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "$color.shadow-strong",
+                        "offset": {
+                          "x": 0,
+                          "y": 4
+                        },
+                        "blur": 16
+                      },
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aZaEW",
+                          "name": "Overlay Title",
+                          "fill": "$color.surface",
+                          "content": "Your score, point by point",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 14,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fQKvT",
+                          "name": "Overlay Subtitle",
+                          "fill": "$color.brand-tint",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Skills 26/35 · Relevance 18/25 · Experience 10/15 · Education 5/5 · Format 13/20",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "fo9S6",
+              "name": "Footer",
+              "width": "fill_container",
+              "fill": "$color.surface",
+              "cornerRadius": "$radius.container",
+              "stroke": "$color.border",
+              "strokeWidth": "$stroke.thin",
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VkXns",
+                  "name": "Footer Brand",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "OtcaZ",
+                      "name": "Footer Dot",
+                      "width": 26,
+                      "height": 26,
+                      "fill": "$color.brand",
+                      "cornerRadius": "$radius.sm",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "x6ty9",
+                          "name": "Icon / file-check",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "file-check",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "i6HKG",
+                      "name": "Footer Brand Name",
+                      "fill": "$color.ink",
+                      "content": "ATS Resume Analyzer",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 14,
+                      "fontWeight": "$font.weight-bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "eapv7",
+                  "name": "Footer Links Row",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zsDYA",
+                      "name": "Home",
+                      "fill": "$color.text-secondary",
+                      "content": "Home",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gvWND",
+                      "name": "How scoring works",
+                      "fill": "$color.text-secondary",
+                      "content": "How scoring works",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    },
+                    {
+                      "type": "text",
+                      "id": "zDLI3",
+                      "name": "Evaluation",
+                      "fill": "$color.text-secondary",
+                      "content": "Evaluation",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vjSyA",
+                  "name": "Footer Links Row",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SRTT2",
+                      "name": "Analyze",
+                      "fill": "$color.text-secondary",
+                      "content": "Analyze",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    },
+                    {
+                      "type": "text",
+                      "id": "KQnuK",
+                      "name": "Rank resumes",
+                      "fill": "$color.text-secondary",
+                      "content": "Rank resumes",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "pWgoA",
+                  "name": "Footer Divider",
+                  "fill": "$color.border",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "b09ZH8",
+                  "name": "Privacy Badge",
+                  "width": "fill_container",
+                  "fill": "$color.success-soft",
+                  "cornerRadius": "$radius.card-sm",
+                  "stroke": "$color.border",
+                  "strokeWidth": "$stroke.thin",
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Q5fyg",
+                      "name": "Icon / shield-check",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "shield-check",
+                      "library": "lucide",
+                      "fill": "$color.success"
+                    },
+                    {
+                      "type": "text",
+                      "id": "nyJ69",
+                      "name": "Privacy Label",
+                      "fill": "$color.ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Files are processed in memory and deleted after analysis",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 11,
+                      "fontWeight": "$font.weight-medium"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "d0a00W",
+          "x": -281,
+          "y": 1073,
+          "name": "02 Landing — Mobile (390)",
+          "clip": true,
+          "width": 390,
+          "fill": "$color.background",
+          "layout": "vertical",
+          "gap": 32,
+          "padding": [
+            16,
+            16,
+            40,
+            16
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "hbb70",
+              "name": "Mobile Hero",
+              "clip": true,
+              "width": "fill_container",
+              "fill": [
+                "$color.brand",
+                {
+                  "type": "image",
+                  "enabled": true,
+                  "url": "images/hero-bg.jpg",
+                  "mode": "cover"
+                }
+              ],
+              "cornerRadius": "$radius.container",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "BRv9e",
+                  "name": "Hero Content",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    16,
+                    16,
+                    0,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "JkmNE",
+                      "name": "Hero Top Bar",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TEr50",
+                          "name": "Hero Brand",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "cexeI",
+                              "name": "Hero Brand Logo",
+                              "width": 30,
+                              "height": 30,
+                              "fill": "$color.surface",
+                              "cornerRadius": "$radius.sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "mK92Z",
+                                  "name": "Icon / file-check",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-check",
+                                  "library": "lucide",
+                                  "fill": "$color.brand"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "NkPcR",
+                              "name": "Hero Brand Name",
+                              "fill": "$color.surface",
+                              "content": "ATS Resume Analyzer",
+                              "lineHeight": 1.2,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 13,
+                              "fontWeight": "$font.weight-bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "o0YTuN",
+                          "name": "Hero Menu Button",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "$color.brand-glass",
+                          "cornerRadius": "$radius.pill",
+                          "stroke": "$color.brand-glass-stroke",
+                          "strokeWidth": "$stroke.thin",
+                          "strokeAlignment": "inner",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "y4vg0O",
+                              "name": "Icon / menu",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "menu",
+                              "library": "lucide",
+                              "fill": "$color.surface"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "C9kPqk",
+                      "name": "Hero Headline",
+                      "fill": "$color.surface",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#0B0B0F33",
+                        "offset": {
+                          "x": 0,
+                          "y": 2
+                        },
+                        "blur": 10
+                      },
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "KNOW YOUR SCORE",
+                      "lineHeight": 0.85,
+                      "fontFamily": "$font.display",
+                      "fontSize": 68,
+                      "fontWeight": "$font.weight-extrabold",
+                      "letterSpacing": -1
+                    },
+                    {
+                      "type": "text",
+                      "id": "D2rLm",
+                      "name": "Hero Subcopy",
+                      "fill": "$color.surface",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#00000040",
+                        "offset": {
+                          "x": 0,
+                          "y": 1
+                        },
+                        "blur": 4
+                      },
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Score your resume against any job description across five weighted criteria — every point explained, never guessed.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "htn1H",
+                      "name": "Hero CTA Row",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        20,
+                        0,
+                        0,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vD2HF",
+                          "name": "Hero Primary CTA",
+                          "width": "fill_container",
+                          "height": 46,
+                          "fill": "$color.surface",
+                          "cornerRadius": "$radius.pill",
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "qwDJm",
+                              "name": "Label",
+                              "fill": "$color.ink",
+                              "content": "Analyze resume",
+                              "lineHeight": 1.2,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 14,
+                              "fontWeight": "$font.weight-semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "k7sfZ",
+                          "name": "Hero Secondary CTA",
+                          "width": "fill_container",
+                          "height": 46,
+                          "fill": "$color.brand-glass",
+                          "cornerRadius": "$radius.pill",
+                          "stroke": "$color.brand-glass-stroke",
+                          "strokeWidth": "$stroke.thin",
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SEIw8",
+                              "name": "Label",
+                              "fill": "$color.surface",
+                              "content": "Try a sample",
+                              "lineHeight": 1.2,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 14,
+                              "fontWeight": "$font.weight-semibold"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wL1Ze",
+                  "name": "Hero Visual",
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": 333,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "iM6vz",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Hero Hand & Resumes",
+                      "width": 358,
+                      "height": 333,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/hero-hand-mobile.png",
+                        "mode": "cover"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "i0rKX",
+              "name": "Mobile Sample Card",
+              "width": "fill_container",
+              "fill": "$color.surface",
+              "cornerRadius": "$radius.card",
+              "stroke": "$color.border",
+              "strokeWidth": "$stroke.thin",
+              "strokeAlignment": "inner",
+              "gap": 16,
+              "padding": [
+                16,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "r70AZc",
+                  "name": "Sample Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "N4Rdu",
+                      "name": "Sample Title",
+                      "fill": "$color.ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Sample: Junior Data Scientist, score 72",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-semibold"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z2oyy",
+                      "name": "Sample Meta",
+                      "fill": "$color.text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Skills 26/35 · Relevance 18/25 · Format 13/20",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 12,
+                      "fontWeight": "$font.weight-regular"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ByEpG",
+                  "name": "Sample Action Circle",
+                  "width": 38,
+                  "height": 38,
+                  "fill": "$color.brand-soft",
+                  "cornerRadius": "$radius.pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "WILT2",
+                      "name": "Icon / arrow-up-right",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "arrow-up-right",
+                      "library": "lucide",
+                      "fill": "$color.brand"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "O6qfWk",
+              "name": "Section 2 / Format & Philosophy",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "O9NVi",
+                  "name": "Tag / Explained",
+                  "fill": "$color.surface",
+                  "cornerRadius": "$radius.pill",
+                  "stroke": "$color.border",
+                  "strokeWidth": "$stroke.thin",
+                  "strokeAlignment": "inner",
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Vhtrn",
+                      "name": "Tag Label",
+                      "fill": "$color.text-secondary",
+                      "content": "Explained, not guessed",
+                      "lineHeight": 1.3,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 12,
+                      "fontWeight": "$font.weight-medium"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Euqpf",
+                  "name": "Two-Tone Headline",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "rgDfI",
+                      "name": "Headline Line 1",
+                      "fill": "$color.ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Build a resume an ATS can read",
+                      "lineHeight": 1.15,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 28,
+                      "fontWeight": "$font.weight-semibold",
+                      "letterSpacing": -0.5
+                    },
+                    {
+                      "type": "text",
+                      "id": "MLLUq",
+                      "name": "Headline Line 2",
+                      "fill": "$color.muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "and a recruiter wants to read.",
+                      "lineHeight": 1.15,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 28,
+                      "fontWeight": "$font.weight-semibold",
+                      "letterSpacing": -0.5
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "sHpAQ",
+                  "name": "Format Intro Copy",
+                  "fill": "$color.text-secondary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Inspect how automated parsers actually read your layout, headings, and columns—so hidden formatting bugs never silently sink an otherwise strong application.",
+                  "lineHeight": 1.55,
+                  "fontFamily": "$font.ui",
+                  "fontSize": 14,
+                  "fontWeight": "$font.weight-regular"
+                },
+                {
+                  "type": "frame",
+                  "id": "KkNtI",
+                  "name": "Format Check Close-up",
+                  "width": "fill_container",
+                  "fill": "$color.ink",
+                  "cornerRadius": "$radius.card",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$color.shadow",
+                    "offset": {
+                      "x": 0,
+                      "y": 2
+                    },
+                    "blur": 12
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "t0eaG",
+                      "name": "Parser Header",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UjXAo",
+                          "name": "Parser Header Label",
+                          "fill": "$color.brand-on-dark",
+                          "content": "ATS PARSER VIEW · FORMAT",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 10,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WTlDN",
+                          "name": "Format Score Tag",
+                          "fill": "$color.penalty",
+                          "cornerRadius": "$radius.pill",
+                          "padding": [
+                            4,
+                            8
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "c1TkvA",
+                              "name": "Format Score",
+                              "fill": "$color.surface",
+                              "content": "13 / 20 (-7)",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font.mono",
+                              "fontSize": 10,
+                              "fontWeight": "$font.weight-bold"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bQfBM",
+                      "name": "Garbled Stream Block",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card-sm",
+                      "stroke": "$color.penalty",
+                      "strokeWidth": "$stroke.medium",
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "CqzSV",
+                          "name": "Stream Label",
+                          "fill": "$color.penalty",
+                          "content": "EXTRACTED TEXT STREAM (2-COL SKILLS)",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 10,
+                          "fontWeight": "$font.weight-bold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "pMOyB",
+                          "name": "Garbled Skills Line",
+                          "fill": "$color.ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Python scikit-learn Pandas NumPy SQL PostgreSQL Tableau Git",
+                          "lineHeight": 1.6,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "jl573",
+                          "name": "Red Parser Underline",
+                          "fill": "$color.penalty",
+                          "width": "fill_container",
+                          "height": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "f8QURC",
+                          "name": "Stream Note",
+                          "fill": "$color.penalty",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Columns merged across horizontal line break (-5 pts)",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-medium"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A131H3",
+                      "name": "Header Note Row",
+                      "width": "fill_container",
+                      "fill": "$color.brand-glass",
+                      "cornerRadius": "$radius.sm",
+                      "stroke": "$color.brand-glass-stroke",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "gap": 8,
+                      "padding": [
+                        8,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p2gux",
+                          "name": "Header Note Label",
+                          "fill": "$color.surface",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Contact email inside PDF header box",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        },
+                        {
+                          "type": "text",
+                          "id": "c9gky",
+                          "name": "Header Note Points",
+                          "fill": "$color.penalty-tint",
+                          "content": "-2",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-bold"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Zn7z1",
+                  "name": "Try Sample Button",
+                  "height": 42,
+                  "fill": "$color.ink",
+                  "cornerRadius": "$radius.pill",
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "l7Wsq",
+                      "name": "Label",
+                      "fill": "$color.surface",
+                      "content": "Try a sample",
+                      "lineHeight": 1.2,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 14,
+                      "fontWeight": "$font.weight-semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uqirh",
+                  "name": "Stats Stack",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "P7T2B2",
+                      "name": "Stat / 100 points, every one explained",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "A9upA",
+                          "name": "Stat Value",
+                          "fill": "$color.ink",
+                          "content": "100 pts",
+                          "lineHeight": 1.1,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 24,
+                          "fontWeight": "$font.weight-bold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "HtBXz",
+                          "name": "Stat Title",
+                          "fill": "$color.ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "100 points, every one explained",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 14,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "JOFuJ",
+                          "name": "Stat Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Every deduction links directly to the missing skill, keyword gap, or layout rule.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "N10Qw",
+                      "name": "Stats Divider",
+                      "fill": "$color.border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fH9JW",
+                      "name": "Stat / 5 components",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "y6rmVK",
+                          "name": "Stat Value",
+                          "fill": "$color.ink",
+                          "content": "5",
+                          "lineHeight": 1.1,
+                          "fontFamily": "$font.mono",
+                          "fontSize": 24,
+                          "fontWeight": "$font.weight-bold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "u9jyOD",
+                          "name": "Stat Title",
+                          "fill": "$color.ink",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "5 components",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 14,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "K3OXFt",
+                          "name": "Stat Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Skills 35, semantic relevance 25, experience 15, education 5, ATS format 20.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "C7fcWH",
+              "name": "Section 3 / Workflow & Modes",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "M4Mj2",
+                  "name": "Overlapping Icon Trio",
+                  "width": 96,
+                  "height": 44,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "b0GXn",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Circle Icon 1",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$color.brand",
+                      "cornerRadius": "$radius.pill",
+                      "stroke": "$color.background",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "O32xQ",
+                          "name": "Icon / upload",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "upload",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Elx2X",
+                      "x": 26,
+                      "y": 0,
+                      "name": "Circle Icon 2",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$color.ink",
+                      "cornerRadius": "$radius.pill",
+                      "stroke": "$color.background",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "N8jMZ",
+                          "name": "Icon / scan-search",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "scan-search",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O1mV7Y",
+                      "x": 52,
+                      "y": 0,
+                      "name": "Circle Icon 3",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$color.success",
+                      "cornerRadius": "$radius.pill",
+                      "stroke": "$color.background",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "q3YDxy",
+                          "name": "Icon / check",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "GqYIa",
+                  "name": "Workflow Headline",
+                  "fill": "$color.ink",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Upload. Analyze. Fix.",
+                  "lineHeight": 1.1,
+                  "fontFamily": "$font.ui",
+                  "fontSize": 38,
+                  "fontWeight": "$font.weight-bold",
+                  "letterSpacing": -0.5
+                },
+                {
+                  "type": "text",
+                  "id": "SllZM",
+                  "name": "Workflow Copy",
+                  "fill": "$color.text-secondary",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Upload a PDF or DOCX resume and paste any target job description. Inspect every matched skill, recoverable formatting deduction, and tailored bullet rewrite—or rank an entire candidate batch.",
+                  "lineHeight": 1.55,
+                  "fontFamily": "$font.ui",
+                  "fontSize": 16,
+                  "fontWeight": "$font.weight-regular"
+                },
+                {
+                  "type": "frame",
+                  "id": "V1u1Y8",
+                  "name": "Analyze My Resume CTA",
+                  "height": 46,
+                  "fill": "$color.ink",
+                  "cornerRadius": "$radius.pill",
+                  "padding": [
+                    0,
+                    24
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "f4mSkE",
+                      "name": "Label",
+                      "fill": "$color.surface",
+                      "content": "Analyze my resume",
+                      "lineHeight": 1.2,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 14,
+                      "fontWeight": "$font.weight-semibold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "MkpL4",
+                  "name": "Mode Cards Stack",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rGDpE",
+                      "name": "Mode Card / Single resume",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.border",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "r1c72",
+                          "name": "Mode Icon",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "$color.brand-soft",
+                          "cornerRadius": "$radius.sm",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "bV3JA",
+                              "name": "Icon / file-text",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "file-text",
+                              "library": "lucide",
+                              "fill": "$color.brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "v6b70",
+                          "name": "Mode Title",
+                          "fill": "$color.ink",
+                          "content": "Single resume",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 16,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ecFKx",
+                          "name": "Mode Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "100-point rubric, red-pen format audit, and bullet rewrites.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 13,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jEX0m",
+                      "name": "Mode Card / Rank resumes",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.border",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "spOp2",
+                          "name": "Mode Icon",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "$color.brand-soft",
+                          "cornerRadius": "$radius.sm",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "i6kTz",
+                              "name": "Icon / list-ordered",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "list-ordered",
+                              "library": "lucide",
+                              "fill": "$color.brand"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "fqFad",
+                          "name": "Mode Title",
+                          "fill": "$color.ink",
+                          "content": "Rank resumes",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 16,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "W4vqxk",
+                          "name": "Mode Caption",
+                          "fill": "$color.text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Compare multiple resumes side-by-side against one role.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 13,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pcHQD",
+                  "name": "Results Visual",
+                  "width": "fill_container",
+                  "fill": "$color.brand-soft",
+                  "cornerRadius": "$radius.container",
+                  "stroke": "$color.border",
+                  "strokeWidth": "$stroke.thin",
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Kxi4W",
+                      "name": "Preview Inner Card",
+                      "width": "fill_container",
+                      "fill": "$color.surface",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.border",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "$color.shadow",
+                        "offset": {
+                          "x": 0,
+                          "y": 2
+                        },
+                        "blur": 12
+                      },
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "gZt0G",
+                          "name": "Preview Header",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TNHbc",
+                              "name": "Preview Title",
+                              "fill": "$color.ink",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Junior Data Scientist · Amina_Tariq_Resume.pdf",
+                              "lineHeight": 1.4,
+                              "fontFamily": "$font.ui",
+                              "fontSize": 13,
+                              "fontWeight": "$font.weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "O8914",
+                              "name": "Preview Score",
+                              "fill": "$color.brand",
+                              "content": "72 / 100 · 4 fixes (+16)",
+                              "lineHeight": 1.4,
+                              "fontFamily": "$font.mono",
+                              "fontSize": 13,
+                              "fontWeight": "$font.weight-bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "w438Mu",
+                          "name": "Preview Row / Skills match",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jLhNT",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Q2BGL",
+                                  "name": "Component Label",
+                                  "fill": "$color.ink",
+                                  "content": "Skills match",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-medium"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "I4abr",
+                                  "name": "Points Mono",
+                                  "fill": "$color.ink",
+                                  "content": "26 / 35",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DCKCo",
+                              "name": "Track",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 8,
+                              "fill": "$color.track",
+                              "cornerRadius": "$radius.pill",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius.pill",
+                                  "id": "qAGL5",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill Bar",
+                                  "fill": "$color.brand",
+                                  "width": 218,
+                                  "height": 8
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tdbDl",
+                          "name": "Preview Row / Semantic relevance",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "BfQVU",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "yk75k",
+                                  "name": "Component Label",
+                                  "fill": "$color.ink",
+                                  "content": "Semantic relevance",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-medium"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "y36RH7",
+                                  "name": "Points Mono",
+                                  "fill": "$color.ink",
+                                  "content": "18 / 25",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pFVvZ",
+                              "name": "Track",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 8,
+                              "fill": "$color.track",
+                              "cornerRadius": "$radius.pill",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius.pill",
+                                  "id": "BeNpC",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill Bar",
+                                  "fill": "$color.brand",
+                                  "width": 212,
+                                  "height": 8
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cbt85",
+                          "name": "Preview Row / ATS format check",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZujJn",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "TOJDV",
+                                  "name": "Component Label",
+                                  "fill": "$color.ink",
+                                  "content": "ATS format check",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-medium"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "waxXu",
+                                  "name": "Points Mono",
+                                  "fill": "$color.ink",
+                                  "content": "13 / 20",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gSv2z",
+                              "name": "Track",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 8,
+                              "fill": "$color.track",
+                              "cornerRadius": "$radius.pill",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": "$radius.pill",
+                                  "id": "ZHtWL",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Fill Bar",
+                                  "fill": "$color.penalty",
+                                  "width": 191,
+                                  "height": 8
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z9Vmbx",
+                          "name": "Preview Fix Row",
+                          "width": "fill_container",
+                          "fill": "$color.surface-subtle",
+                          "cornerRadius": "$radius.card-sm",
+                          "stroke": "$color.border",
+                          "strokeWidth": "$stroke.thin",
+                          "strokeAlignment": "inner",
+                          "gap": 12,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "OV8po",
+                              "name": "Points Badge",
+                              "fill": "$color.success-tint",
+                              "cornerRadius": "$radius.sm",
+                              "padding": [
+                                4,
+                                8
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lytmf",
+                                  "name": "Recoverable Points",
+                                  "fill": "$color.success",
+                                  "content": "+5",
+                                  "lineHeight": 1.2,
+                                  "fontFamily": "$font.mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Q7knv",
+                              "name": "Fix Copy",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "x2guI",
+                                  "name": "Fix Title",
+                                  "fill": "$color.ink",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Convert two-column skills table to a single list",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "$font.weight-semibold"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "q24VZ",
+                                  "name": "Fix One Line",
+                                  "fill": "$color.text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Restores parser reading order across all 14 skills.",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font.ui",
+                                  "fontSize": 11,
+                                  "fontWeight": "$font.weight-regular"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j10QV",
+                      "name": "Results Overlay Card",
+                      "width": "fill_container",
+                      "fill": "$color.overlay-dark",
+                      "cornerRadius": "$radius.card",
+                      "stroke": "$color.brand-glass-stroke",
+                      "strokeWidth": "$stroke.thin",
+                      "strokeAlignment": "inner",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "$color.shadow-strong",
+                        "offset": {
+                          "x": 0,
+                          "y": 4
+                        },
+                        "blur": 16
+                      },
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kpNTT",
+                          "name": "Overlay Title",
+                          "fill": "$color.surface",
+                          "content": "Your score, point by point",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 14,
+                          "fontWeight": "$font.weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZwuFH",
+                          "name": "Overlay Subtitle",
+                          "fill": "$color.brand-tint",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Skills 26/35 · Relevance 18/25 · Experience 10/15 · Education 5/5 · Format 13/20",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font.ui",
+                          "fontSize": 12,
+                          "fontWeight": "$font.weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xjzSD",
+              "name": "Footer",
+              "width": "fill_container",
+              "fill": "$color.surface",
+              "cornerRadius": "$radius.container",
+              "stroke": "$color.border",
+              "strokeWidth": "$stroke.thin",
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "TRoW3",
+                  "name": "Footer Brand",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WCjBO",
+                      "name": "Footer Dot",
+                      "width": 26,
+                      "height": 26,
+                      "fill": "$color.brand",
+                      "cornerRadius": "$radius.sm",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Tizy2",
+                          "name": "Icon / file-check",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "file-check",
+                          "library": "lucide",
+                          "fill": "$color.surface"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "QQwsR",
+                      "name": "Footer Brand Name",
+                      "fill": "$color.ink",
+                      "content": "ATS Resume Analyzer",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 14,
+                      "fontWeight": "$font.weight-bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "c63vHY",
+                  "name": "Footer Links Row",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "S8iYD",
+                      "name": "Home",
+                      "fill": "$color.text-secondary",
+                      "content": "Home",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    },
+                    {
+                      "type": "text",
+                      "id": "zkbHd",
+                      "name": "How scoring works",
+                      "fill": "$color.text-secondary",
+                      "content": "How scoring works",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Bwt1U",
+                      "name": "Evaluation",
+                      "fill": "$color.text-secondary",
+                      "content": "Evaluation",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tefD3",
+                  "name": "Footer Links Row",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "G7r5ND",
+                      "name": "Analyze",
+                      "fill": "$color.text-secondary",
+                      "content": "Analyze",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    },
+                    {
+                      "type": "text",
+                      "id": "DQn7P",
+                      "name": "Rank resumes",
+                      "fill": "$color.text-secondary",
+                      "content": "Rank resumes",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 13,
+                      "fontWeight": "$font.weight-regular"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "L18Evp",
+                  "name": "Footer Divider",
+                  "fill": "$color.border",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "ifLyq",
+                  "name": "Privacy Badge",
+                  "width": "fill_container",
+                  "fill": "$color.success-soft",
+                  "cornerRadius": "$radius.card-sm",
+                  "stroke": "$color.border",
+                  "strokeWidth": "$stroke.thin",
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ZR3PQ",
+                      "name": "Icon / shield-check",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "shield-check",
+                      "library": "lucide",
+                      "fill": "$color.success"
+                    },
+                    {
+                      "type": "text",
+                      "id": "neleT",
+                      "name": "Privacy Label",
+                      "fill": "$color.ink",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Files are processed in memory and deleted after analysis",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font.ui",
+                      "fontSize": 11,
+                      "fontWeight": "$font.weight-medium"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
