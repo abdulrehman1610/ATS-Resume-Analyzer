@@ -215,7 +215,7 @@ export default function HeroSection() {
               transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
             >
               <image
-                href="/images/hero-bg.jpg?v=3"
+                href="/images/hero-bg.jpg?v=4"
                 x={fmt(-0.03 * w)}
                 y="0"
                 width={fmt(1.06 * w)}
@@ -423,7 +423,7 @@ export default function HeroSection() {
           className="relative overflow-hidden rounded-[28px] bg-[var(--color-brand)] text-white shadow-[var(--shadow-card)]"
         >
           <img
-            src="/images/hero-bg.jpg?v=3"
+            src="/images/hero-bg.jpg?v=4"
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
