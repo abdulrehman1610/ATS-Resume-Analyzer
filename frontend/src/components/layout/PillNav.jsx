@@ -148,10 +148,10 @@ export default function PillNav() {
           ref={navRef}
           onMouseMove={handleMouseMove}
           aria-label="Primary navigation"
-          className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full pl-4 pr-2 transition-all duration-300 ease-out sm:pl-5 sm:pr-2.5 lg:grid lg:h-[52px] lg:grid-cols-[1fr_auto_1fr] ${
+          className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full px-4 transition-all duration-300 ease-out sm:px-5 lg:mx-0 lg:grid lg:h-[52px] lg:grid-cols-[1fr_auto_1fr] lg:px-5 xl:px-6 ${
             isHeroDocked
-              ? 'liquid-glass-bar liquid-glass-docked-desktop mx-2 px-3 sm:mx-3 lg:mx-0 lg:overflow-visible lg:px-5 xl:px-6'
-              : 'liquid-glass-bar lg:mx-0 lg:pl-5 lg:pr-2'
+              ? 'liquid-glass-bar liquid-glass-docked-desktop lg:overflow-visible'
+              : 'liquid-glass-bar'
           }`}
         >
           {/* Interactive specular glass sheen following cursor */}
