@@ -1,51 +1,156 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SAMPLE_ANALYSES } from '../../data/samples'
 import { EASE_OUT_EXPO } from '../motion/easing'
 import { CountUpNumber } from '../motion/MotionPrimitives'
 import PillButton from '../ui/PillButton'
 
-const HERO_NOTCH_PATH =
-  'M0 28q0-5.57 2.131-10.715 2.132-5.146 6.07-9.084 3.938-3.938 9.084-6.07 5.145-2.131 10.715-2.131h496q5.172 0 9.95 1.979 4.778 1.979 8.435 5.636 3.657 3.657 5.636 8.435 1.979 4.778 1.979 9.95 0 5.172 1.979 9.95 1.979 4.778 5.636 8.435 3.657 3.657 8.435 5.636 4.778 1.979 9.95 1.979h240q5.172 0 9.95-1.979 4.778-1.979 8.435-5.636 3.657-3.657 5.636-8.435 1.979-4.778 1.979-9.95 0-5.172 1.979-9.95 1.979-4.778 5.636-8.435 3.657-3.657 8.435-5.636 4.778-1.979 9.95-1.979h496q5.569 0 10.715 2.131 5.146 2.132 9.084 6.07 3.938 3.938 6.07 9.084 2.131 5.145 2.131 10.715v334.17q-.001 3.775-1.52 7.231-1.518 3.457-4.297 6.012-2.778 2.555-6.35 3.778-3.571 1.224-7.333 .909-6.265-.513-12.21 1.533-5.944 2.045-10.567 6.305-4.623 4.26-7.147 10.018-2.524 5.758-2.523 12.044-.001 6.286 2.523 12.044 2.524 5.758 7.147 10.018 4.623 4.26 10.567 6.305 5.945 2.046 12.21 1.533 3.762-.315 7.333 .909 3.572 1.223 6.35 3.778 2.779 2.555 4.297 6.012 1.519 3.456 1.52 7.231v334.17q0 5.569-2.131 10.715-2.132 5.146-6.07 9.084-3.938 3.938-9.084 6.07-5.146 2.131-10.715 2.131h-1336q-5.57 0-10.715-2.131-5.146-2.132-9.084-6.07-3.938-3.938-6.07-9.084-2.131-5.146-2.131-10.715v-334.17q.002-3.775 1.52-7.231 1.518-3.457 4.297-6.012 2.779-2.555 6.35-3.778 3.571-1.224 7.333-.909 6.265 .513 12.21-1.533 5.944-2.045 10.567-6.305 4.623-4.26 7.147-10.018 2.524-5.758 2.524-12.044 0-6.286-2.524-12.044-2.524-5.758-7.147-10.018-4.623-4.26-10.567-6.305-5.945-2.046-12.21-1.533-3.762 .315-7.333-.909-3.571-1.223-6.35-3.778-2.779-2.555-4.297-6.012-1.518-3.456-1.52-7.231z'
-
 const PARALLAX_SPRING = { stiffness: 120, damping: 24, mass: 0.6 }
 
-// Reference artboard (px) the desktop hero was designed on. The whole hero — SVG art, copy,
-// score badge, caption card and the docked nav — scales uniformly from this size so it looks
-// identical on every laptop / desktop / ultrawide display.
 const DESIGN_W = 1392
 const DESIGN_H = 820
 
-// Hero fills the viewport height (minus 12px top + 12px bottom gutters) and never exceeds the
-// available width, keeping the 1392:820 aspect ratio.
-const HERO_WIDTH_CSS = `min(100%, calc((100svh - 1.5rem) * ${DESIGN_W} / ${DESIGN_H}), 2600px)`
+function fmt(n) {
+  return Number(n.toFixed(3))
+}
+
+function scaleQuadPairs(pairs, factor) {
+  return pairs.map((v) => fmt(v * factor)).join(' ')
+}
+
+const TOP_LEFT_CORNER = [
+  0, -5.57, 2.131, -10.715, 2.132, -5.146, 6.07, -9.084, 3.938, -3.938, 9.084, -6.07, 5.145,
+  -2.131, 10.715, -2.131,
+]
+const TOP_NOTCH_LEFT = [
+  5.172, 0, 9.95, 1.979, 4.778, 1.979, 8.435, 5.636, 3.657, 3.657, 5.636, 8.435, 1.979, 4.778,
+  1.979, 9.95, 0, 5.172, 1.979, 9.95, 1.979, 4.778, 5.636, 8.435, 3.657, 3.657, 8.435, 5.636,
+  4.778, 1.979, 9.95, 1.979,
+]
+const TOP_NOTCH_RIGHT = [
+  5.172, 0, 9.95, -1.979, 4.778, -1.979, 8.435, -5.636, 3.657, -3.657, 5.636, -8.435, 1.979,
+  -4.778, 1.979, -9.95, 0, -5.172, 1.979, -9.95, 1.979, -4.778, 5.636, -8.435, 3.657, -3.657,
+  8.435, -5.636, 4.778, -1.979, 9.95, -1.979,
+]
+const TOP_RIGHT_CORNER = [
+  5.569, 0, 10.715, 2.131, 5.146, 2.132, 9.084, 6.07, 3.938, 3.938, 6.07, 9.084, 2.131, 5.145,
+  2.131, 10.715,
+]
+const RIGHT_SIDE_NOTCH = [
+  -0.001, 3.775, -1.52, 7.231, -1.518, 3.457, -4.297, 6.012, -2.778, 2.555, -6.35, 3.778, -3.571,
+  1.224, -7.333, 0.909, -6.265, -0.513, -12.21, 1.533, -5.944, 2.045, -10.567, 6.305, -4.623, 4.26,
+  -7.147, 10.018, -2.524, 5.758, -2.523, 12.044, -0.001, 6.286, 2.523, 12.044, 2.524, 5.758, 7.147,
+  10.018, 4.623, 4.26, 10.567, 6.305, 5.945, 2.046, 12.21, 1.533, 3.762, -0.315, 7.333, 0.909,
+  3.572, 1.223, 6.35, 3.778, 2.779, 2.555, 4.297, 6.012, 1.519, 3.456, 1.52, 7.231,
+]
+const BOTTOM_RIGHT_CORNER = [
+  0, 5.569, -2.131, 10.715, -2.132, 5.146, -6.07, 9.084, -3.938, 3.938, -9.084, 6.07, -5.146,
+  2.131, -10.715, 2.131,
+]
+const BOTTOM_LEFT_CORNER = [
+  -5.57, 0, -10.715, -2.131, -5.146, -2.132, -9.084, -6.07, -3.938, -3.938, -6.07, -9.084, -2.131,
+  -5.146, -2.131, -10.715,
+]
+const LEFT_SIDE_NOTCH = [
+  0.002, -3.775, 1.52, -7.231, 1.518, -3.457, 4.297, -6.012, 2.779, -2.555, 6.35, -3.778, 3.571,
+  -1.224, 7.333, -0.909, 6.265, 0.513, 12.21, -1.533, 5.944, -2.045, 10.567, -6.305, 4.623, -4.26,
+  7.147, -10.018, 2.524, -5.758, 2.524, -12.044, 0, -6.286, -2.524, -12.044, -2.524, -5.758,
+  -7.147, -10.018, -4.623, -4.26, -10.567, -6.305, -5.945, -2.046, -12.21, -1.533, -3.762, 0.315,
+  -7.333, -0.909, -3.571, -1.223, -6.35, -3.778, -2.779, -2.555, -4.297, -6.012, -1.518, -3.456,
+  -1.52, -7.231,
+]
+
+/**
+ * Generates the exact notched hero path for any live container (w, h) in true 1:1 CSS pixels so
+ * rounded corners, the top navbar notch (52px deep x 240px flat, matching PillNav), and the
+ * left/right mid-height semicircular cutouts stay perfectly circular on every aspect ratio.
+ */
+function buildHeroNotchPath(w, h) {
+  const sn = Math.max(0.82, Math.min(h / DESIGN_H, 1.15))
+  const topWing = fmt(Math.max(40, (w - 400) / 2))
+  const sideWing = fmt(Math.max(60, (h - 56 - 95.66 * sn) / 2))
+  const bottomSpan = fmt(-(w - 56))
+
+  return [
+    'M0 28',
+    `q${scaleQuadPairs(TOP_LEFT_CORNER, 1)}`,
+    `h${topWing}`,
+    `q${scaleQuadPairs(TOP_NOTCH_LEFT, 1)}`,
+    'h240',
+    `q${scaleQuadPairs(TOP_NOTCH_RIGHT, 1)}`,
+    `h${topWing}`,
+    `q${scaleQuadPairs(TOP_RIGHT_CORNER, 1)}`,
+    `v${sideWing}`,
+    `q${scaleQuadPairs(RIGHT_SIDE_NOTCH, sn)}`,
+    `v${sideWing}`,
+    `q${scaleQuadPairs(BOTTOM_RIGHT_CORNER, 1)}`,
+    `h${bottomSpan}`,
+    `q${scaleQuadPairs(BOTTOM_LEFT_CORNER, 1)}`,
+    `v-${sideWing}`,
+    `q${scaleQuadPairs(LEFT_SIDE_NOTCH, sn)}`,
+    'z',
+  ].join('')
+}
+
+function measureInitialHero() {
+  if (typeof window === 'undefined') return { w: DESIGN_W, h: DESIGN_H }
+  const gutter = window.innerWidth >= 640 ? 48 : 32
+  const w = Math.min(2560, window.innerWidth) - gutter
+  const h = Math.max(520, Math.min(window.innerHeight - 24, window.innerWidth * 0.62, 1360))
+  return {
+    w: Math.max(960, Math.round(w)),
+    h: Math.max(520, Math.round(h)),
+  }
+}
 
 export default function HeroSection() {
   const sample = SAMPLE_ANALYSES[0]
   const heroRef = useRef(null)
+  const [box, setBox] = useState(measureInitialHero)
 
-  // Publish the live scale factor (hero width / design width) as --hero-scale on <html> so the
-  // overlay layer and the docked PillNav can scale in lock-step with the SVG artwork.
   useLayoutEffect(() => {
     const el = heroRef.current
     if (!el) return undefined
-    const root = document.documentElement
 
-    const apply = () => {
-      const width = el.clientWidth
-      if (width > 0) root.style.setProperty('--hero-scale', String(width / DESIGN_W))
+    const update = () => {
+      const nextW = Math.round(el.clientWidth)
+      const nextH = Math.round(el.clientHeight)
+      if (nextW > 0 && nextH > 0) {
+        setBox((prev) => (prev.w === nextW && prev.h === nextH ? prev : { w: nextW, h: nextH }))
+      }
     }
 
-    apply()
-    const observer = new ResizeObserver(apply)
+    update()
+    const observer = new ResizeObserver(update)
     observer.observe(el)
+    window.addEventListener('resize', update, { passive: true })
     return () => {
       observer.disconnect()
-      root.style.removeProperty('--hero-scale')
+      window.removeEventListener('resize', update)
     }
   }, [])
+
+  const { w, h } = box
+  const notchPath = buildHeroNotchPath(w, h)
+
+  // Responsive proportional geometry for artwork & overlays across 16:9, 16:10, and 2.2:1 windows
+  const headlineFontSize = fmt(Math.min(0.13075 * w, 0.265 * h))
+  const headlineCapHeight = headlineFontSize * (138 / 182)
+  const headlineY = Math.round(Math.max(52 + headlineCapHeight + 24, 0.356 * h))
+  const headlineStroke = fmt(2.4 * (headlineFontSize / 182))
+  const headlineTracking = fmt(1.5 * (headlineFontSize / 182))
+
+  const handScale = Math.min(h / DESIGN_H, (w / DESIGN_W) * 1.05)
+  const handW = fmt(1470.54 * handScale)
+  const handH = fmt(DESIGN_H * handScale)
+  const handImgX = fmt(w / 2 - (1470.54 * handScale) / 2)
+  const handImgY = fmt(h - DESIGN_H * handScale)
+
+  const overlayScale = fmt(Math.max(0.86, Math.min(w / DESIGN_W, h / DESIGN_H, 1.28)))
+  const edgeInset = Math.round(Math.max(44, Math.min(w * 0.052, 96)))
+  const bottomInset = Math.round(Math.max(24, Math.min(h * 0.042, 48)))
 
   // Normalized cursor position (-0.5 to 0.5) for subtle GPU parallax
   const mouseX = useMotionValue(0)
@@ -75,7 +180,7 @@ export default function HeroSection() {
 
   return (
     <section aria-label="Hero" className="w-full">
-      {/* Desktop notched hero (1024px+) — top navigation is provided by the persistent global PillNav */}
+      {/* Desktop notched hero (1024px+) — fills full container width AND fits visible viewport height */}
       <motion.div
         ref={heroRef}
         initial={{ opacity: 0, scale: 0.99 }}
@@ -83,24 +188,23 @@ export default function HeroSection() {
         transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={{ width: HERO_WIDTH_CSS }}
-        className="relative mx-auto hidden aspect-[1392/820] select-none lg:block"
+        style={{ height: 'clamp(520px, min(calc(100svh - 1.5rem), 62vw), 1360px)' }}
+        className="relative hidden w-full select-none lg:block"
       >
         <svg
-          viewBox="0 0 1392 820"
-          preserveAspectRatio="xMidYMid meet"
+          viewBox={`0 0 ${w} ${h}`}
           className="h-full w-full"
           role="img"
           aria-label="Know your score — hand holding resumes against blue sky with outline knockout text"
         >
           <defs>
             <clipPath id="hero-notch-clip">
-              <path d={HERO_NOTCH_PATH} />
+              <path d={notchPath} />
             </clipPath>
           </defs>
 
           {/* Base notched frame */}
-          <path d={HERO_NOTCH_PATH} fill="#2563EB" />
+          <path d={notchPath} fill="#2563EB" />
 
           <g clipPath="url(#hero-notch-clip)">
             {/* Layer 1: Sky & clouds background with gentle settle + depth parallax */}
@@ -112,10 +216,10 @@ export default function HeroSection() {
             >
               <image
                 href="/images/hero-bg.jpg?v=3"
-                x="-39.27"
+                x={fmt(-0.03 * w)}
                 y="0"
-                width="1470.54"
-                height="820"
+                width={fmt(1.06 * w)}
+                height={h}
                 preserveAspectRatio="xMidYMid slice"
               />
             </motion.g>
@@ -123,13 +227,13 @@ export default function HeroSection() {
             {/* Layer 2: Solid white display headline behind hand & resumes — scales from small to actual size */}
             <motion.g style={{ x: textX, y: textY }}>
               <motion.text
-                x="696"
-                y="292"
+                x={w / 2}
+                y={headlineY}
                 textAnchor="middle"
                 fill="#FFFFFF"
                 fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-                fontSize="182"
-                letterSpacing="1.5"
+                fontSize={headlineFontSize}
+                letterSpacing={headlineTracking}
                 initial={{ opacity: 0, scale: 0.38 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{
@@ -163,10 +267,10 @@ export default function HeroSection() {
                 >
                   <image
                     href="/images/hero-hand-cutout.png?v=3"
-                    x="-39.27"
-                    y="0"
-                    width="1470.54"
-                    height="820"
+                    x={handImgX}
+                    y={handImgY}
+                    width={handW}
+                    height={handH}
                     preserveAspectRatio="xMidYMid slice"
                   />
                 </motion.g>
@@ -176,16 +280,16 @@ export default function HeroSection() {
             {/* Layer 4: Outline-only stroke above the hand/resumes — locked identically to Layer 2 */}
             <motion.g style={{ x: textX, y: textY }}>
               <motion.text
-                x="696"
-                y="292"
+                x={w / 2}
+                y={headlineY}
                 textAnchor="middle"
                 fill="transparent"
                 stroke="#FFFFFF"
-                strokeWidth="2.4"
+                strokeWidth={headlineStroke}
                 strokeLinejoin="round"
                 fontFamily="'Anton', Impact, 'Arial Narrow', sans-serif"
-                fontSize="182"
-                letterSpacing="1.5"
+                fontSize={headlineFontSize}
+                letterSpacing={headlineTracking}
                 initial={{ opacity: 0, scale: 0.38 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{
@@ -199,107 +303,114 @@ export default function HeroSection() {
           </g>
         </svg>
 
-        {/* Overlay layer: laid out on the fixed 1392x820 artboard, then uniformly scaled with the hero */}
-        <div
-          className="pointer-events-none absolute top-0 left-0 z-10 origin-top-left"
-          style={{
-            width: DESIGN_W,
-            height: DESIGN_H,
-            transform: 'scale(var(--hero-scale, 1))',
-          }}
-        >
         {/* Left supporting copy + white pill CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.34, ease: EASE_OUT_EXPO }}
-          className="pointer-events-auto absolute top-[56.5%] left-[5.2%] z-10 flex max-w-[310px] flex-col items-start gap-5"
+        <div
+          className="pointer-events-none absolute top-[56.5%] z-10 origin-top-left"
+          style={{ left: edgeInset, transform: `scale(${overlayScale})` }}
         >
-          <p className="text-[17px] leading-[1.5] font-semibold text-white drop-shadow-[0_2px_10px_rgba(11,11,15,0.65)]">
-            Score your resume against any job description across five weighted criteria — every
-            point explained, never guessed.
-          </p>
-          <PillButton
-            to="/analyze"
-            variant="secondary"
-            size="md"
-            className="h-[44px] px-6 shadow-[var(--shadow-card)]"
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.34, ease: EASE_OUT_EXPO }}
+            className="pointer-events-auto flex max-w-[310px] flex-col items-start gap-5"
           >
-            Analyze resume
-          </PillButton>
-        </motion.div>
+            <p className="text-[17px] leading-[1.5] font-semibold text-white drop-shadow-[0_2px_10px_rgba(11,11,15,0.65)]">
+              Score your resume against any job description across five weighted criteria — every
+              point explained, never guessed.
+            </p>
+            <PillButton
+              to="/analyze"
+              variant="secondary"
+              size="md"
+              className="h-[44px] px-6 shadow-[var(--shadow-card)]"
+            >
+              Analyze resume
+            </PillButton>
+          </motion.div>
+        </div>
 
         {/* Right floating score badge + format penalty pill */}
-        <motion.div
-          style={{ x: cardX, y: cardY }}
-          className="pointer-events-auto absolute top-[56.5%] right-[5.2%] z-10 flex flex-col items-end gap-3"
+        <div
+          className="pointer-events-none absolute top-[56.5%] z-10 origin-top-right"
+          style={{ right: edgeInset, transform: `scale(${overlayScale})` }}
         >
           <motion.div
-            initial={{ opacity: 0, x: 26, scale: 0.96 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.58, delay: 0.4, ease: EASE_OUT_EXPO }}
-            className="rounded-[20px] border-2 border-white bg-[var(--color-ink)] px-4 py-3 text-white shadow-[var(--shadow-overlay)]"
+            style={{ x: cardX, y: cardY }}
+            className="pointer-events-auto flex flex-col items-end gap-3"
           >
-            <div className="flex items-end gap-1.5">
-              <CountUpNumber
-                value={sample.overallScore}
-                delay={0.45}
-                duration={0.9}
-                className="font-mono-num text-[32px] leading-none font-bold"
-              />
-              <span className="font-mono-num pb-0.5 text-sm font-medium text-white/80">/ 100</span>
-            </div>
-            <div className="font-mono-num mt-1.5 text-xs font-medium text-[var(--color-brand-tint)]">
-              {sample.heroBadgeSummary}
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 22 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.52, delay: 0.52, ease: EASE_OUT_EXPO }}
-            className="rounded-xl border border-[var(--color-penalty)] bg-[var(--color-penalty-soft)] px-4 py-2 shadow-[var(--shadow-card)]"
-          >
-            <div className="font-mono-num text-xs font-bold text-[var(--color-penalty)]">
-              {sample.heroPenaltyPill}
-            </div>
             <motion.div
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.55, delay: 0.72, ease: EASE_OUT_EXPO }}
-              style={{ transformOrigin: 'left' }}
-              className="mt-1.5 h-0.5 w-full rounded-full bg-[var(--color-penalty)]"
-            />
+              initial={{ opacity: 0, x: 26, scale: 0.96 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.58, delay: 0.4, ease: EASE_OUT_EXPO }}
+              className="rounded-[20px] border-2 border-white bg-[var(--color-ink)] px-4 py-3 text-white shadow-[var(--shadow-overlay)]"
+            >
+              <div className="flex items-end gap-1.5">
+                <CountUpNumber
+                  value={sample.overallScore}
+                  delay={0.45}
+                  duration={0.9}
+                  className="font-mono-num text-[32px] leading-none font-bold"
+                />
+                <span className="font-mono-num pb-0.5 text-sm font-medium text-white/80">
+                  / 100
+                </span>
+              </div>
+              <div className="font-mono-num mt-1.5 text-xs font-medium text-[var(--color-brand-tint)]">
+                {sample.heroBadgeSummary}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 22 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.52, delay: 0.52, ease: EASE_OUT_EXPO }}
+              className="rounded-xl border border-[var(--color-penalty)] bg-[var(--color-penalty-soft)] px-4 py-2 shadow-[var(--shadow-card)]"
+            >
+              <div className="font-mono-num text-xs font-bold text-[var(--color-penalty)]">
+                {sample.heroPenaltyPill}
+              </div>
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.55, delay: 0.72, ease: EASE_OUT_EXPO }}
+                style={{ transformOrigin: 'left' }}
+                className="mt-1.5 h-0.5 w-full rounded-full bg-[var(--color-penalty)]"
+              />
+            </motion.div>
           </motion.div>
-        </motion.div>
+        </div>
 
         {/* Bottom-right sample caption card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.6, ease: EASE_OUT_EXPO }}
-          className="pointer-events-auto absolute right-[5.2%] bottom-[4.2%] z-10 w-[356px]"
+        <div
+          className="pointer-events-none absolute z-10 origin-bottom-right"
+          style={{ right: edgeInset, bottom: bottomInset, transform: `scale(${overlayScale})` }}
         >
-          <Link
-            to={`/results?sample=${sample.id}`}
-            className="group flex items-center justify-between gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-overlay)] transition-all duration-200 hover:-translate-y-1"
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.6, ease: EASE_OUT_EXPO }}
+            className="pointer-events-auto w-[356px]"
           >
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-[var(--color-ink)]">
-                {sample.heroCaption}
+            <Link
+              to={`/results?sample=${sample.id}`}
+              className="group flex items-center justify-between gap-4 rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-overlay)] transition-all duration-200 hover:-translate-y-1"
+            >
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold text-[var(--color-ink)]">
+                  {sample.heroCaption}
+                </div>
+                <div className="mt-0.5 truncate text-xs text-[var(--color-text-secondary)]">
+                  {sample.heroSummary}
+                </div>
               </div>
-              <div className="mt-0.5 truncate text-xs text-[var(--color-text-secondary)]">
-                {sample.heroSummary}
-              </div>
-            </div>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand)] transition-colors group-hover:bg-[var(--color-brand-tint)]">
-              <ArrowUpRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                strokeWidth={2.2}
-              />
-            </span>
-          </Link>
-        </motion.div>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand)] transition-colors group-hover:bg-[var(--color-brand-tint)]">
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  strokeWidth={2.2}
+                />
+              </span>
+            </Link>
+          </motion.div>
         </div>
       </motion.div>
 

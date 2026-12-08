@@ -89,7 +89,7 @@ export default function FormatPhilosophySection() {
       </ScrollReveal>
 
       {/* Desktop 2-Column Layout (1024px+) */}
-      <div className="hidden items-start gap-16 lg:grid lg:grid-cols-[480px_1fr]">
+      <div className="hidden items-start gap-16 lg:grid lg:grid-cols-[minmax(440px,0.85fr)_1.15fr]">
         <ScrollReveal className="flex flex-col items-start gap-5">
           <ParserViewCard />
 

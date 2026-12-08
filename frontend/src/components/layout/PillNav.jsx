@@ -82,7 +82,7 @@ export default function PillNav() {
         key={item.to}
         to={item.to}
         end={item.to === '/'}
-        className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 xl:px-4 xl:text-sm ${
+        className={`relative rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 xl:px-4 xl:text-sm ${
           isHeroDocked
             ? active
               ? 'font-semibold text-white'
@@ -143,21 +143,15 @@ export default function PillNav() {
         </defs>
       </svg>
 
-      <div
-        className={`nav-wrap ${
-          isHeroDocked
-            ? 'nav-wrap-hero mx-auto max-w-[1440px] px-4 sm:px-6'
-            : 'mx-auto max-w-[1440px] px-4 sm:px-6'
-        }`}
-      >
+      <div className="mx-auto w-full max-w-[2560px] px-4 sm:px-6">
         <nav
           ref={navRef}
           onMouseMove={handleMouseMove}
           aria-label="Primary navigation"
           className={`group/nav pointer-events-auto relative flex h-12 items-center justify-between overflow-hidden rounded-full pl-4 pr-2 transition-all duration-300 ease-out sm:pl-5 sm:pr-2.5 lg:grid lg:h-[52px] lg:grid-cols-[1fr_auto_1fr] ${
             isHeroDocked
-              ? 'liquid-glass-bar liquid-glass-docked-desktop mx-2 px-3 sm:mx-3 lg:mx-0 lg:overflow-visible lg:px-6'
-              : 'liquid-glass-bar lg:mx-4 lg:pl-5 lg:pr-2'
+              ? 'liquid-glass-bar liquid-glass-docked-desktop mx-2 px-3 sm:mx-3 lg:mx-0 lg:overflow-visible lg:px-5 xl:px-6'
+              : 'liquid-glass-bar lg:mx-0 lg:pl-5 lg:pr-2'
           }`}
         >
           {/* Interactive specular glass sheen following cursor */}
@@ -203,7 +197,7 @@ export default function PillNav() {
               to="/analyze"
               variant={isHeroDocked ? 'secondary' : 'primary'}
               size="sm"
-              className="ml-2 h-[38px] px-5 shadow-[0_3px_10px_rgba(11,11,15,0.18)] xl:h-[40px] xl:px-5"
+              className="ml-1.5 h-[38px] px-4 shadow-[0_3px_10px_rgba(11,11,15,0.18)] xl:ml-2 xl:h-[40px] xl:px-5"
             >
               Analyze resume
             </PillButton>

@@ -94,26 +94,6 @@
   display: none !important;
 }
 
-/* Desktop: while docked in the Home hero notch, the nav is laid out on the 1392px hero artboard
-   and scaled by --hero-scale (published by HeroSection) so it stays glued to the notch on every
-   laptop / desktop / ultrawide display. */
-.nav-wrap {
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (min-width: 1024px) {
-  .nav-wrap-hero {
-    width: 1392px;
-    max-width: none;
-    margin-left: calc(50% - 696px);
-    margin-right: 0;
-    padding-left: 0;
-    padding-right: 0;
-    transform: scale(var(--hero-scale, 1));
-    transform-origin: top center;
-  }
-}
-
 .liquid-glass-droplet {
   background: linear-gradient(
     180deg,
