@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="frontend/public/logo.png" alt="ATS Resume Analyzer Logo" width="84" />
+
 # ATS Resume Analyzer
 
 **Explainable NLP & Rule-Based ATS Resume Scoring Engine — Every Point Explained, Never Guessed.**

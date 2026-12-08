@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { FileCheck, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { EASE_OUT_EXPO } from '../motion/easing'
@@ -178,15 +178,16 @@ export default function PillNav() {
               isHeroDocked ? 'text-white lg:text-[var(--color-ink)]' : 'text-[var(--color-ink)]'
             }`}
           >
-            <span
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] transition-transform duration-200 group-hover:scale-105 lg:h-6 lg:w-6 lg:rounded-[6px] ${
+            <img
+              src="/logo.png"
+              alt=""
+              aria-hidden="true"
+              className={`h-7 w-7 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 lg:h-6 lg:w-6 ${
                 isHeroDocked
-                  ? 'bg-white text-[var(--color-brand)] shadow-[0_2px_8px_rgba(11,11,15,0.16)] lg:bg-[var(--color-brand)] lg:text-white'
-                  : 'bg-[var(--color-brand)] text-white shadow-[0_2px_8px_rgba(37,99,235,0.3)]'
+                  ? 'drop-shadow-[0_2px_6px_rgba(11,11,15,0.28)] lg:drop-shadow-none'
+                  : ''
               }`}
-            >
-              <FileCheck className="h-4 w-4 lg:h-3.5 lg:w-3.5" strokeWidth={2.3} />
-            </span>
+            />
             <span className="whitespace-nowrap">ATS Resume Analyzer</span>
           </Link>
 
