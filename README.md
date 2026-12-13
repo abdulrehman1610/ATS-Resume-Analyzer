@@ -288,6 +288,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs fro
 
 ## Documentation
 
+- [**Azure Student Credit-Safe Deployment Guide**](deploy/AZURE_DEPLOYMENT.md) — Zero-waste Azure Container Apps + Vercel/Static Web Apps setup
 - [**Product Requirements Document**](docs/PRD.md) — Goals, scoring formulas, UI specs, and evaluation criteria
 - [**Backend Case Study**](docs/BACKEND_CASE_STUDY.md) — Deep dive into the 7-stage NLP architecture, trade-offs, and fairness testing
 - [**Backend Implementation Plan**](docs/BACKEND_IMPLEMENTATION_PLAN.md) — Modular milestone breakdown

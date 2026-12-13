@@ -1,0 +1,136 @@
+<#
+.SYNOPSIS
+  Credit-safe deployment of ATS Resume Analyzer backend to Azure Container Apps (Consumption Plan).
+  Designed for Azure for Students ($100 credits):
+    - Pulls from free public GHCR image (no $5/mo Azure Container Registry)
+    - Disables Log Analytics Workspace (--logs-destination none) to prevent log ingestion charges
+    - Scales to 0 replicas when idle (--min-replicas 0 --max-replicas 2)
+    - Uses 1 vCPU / 2 GiB RAM (fits comfortably inside monthly free Container Apps grant)
+#>
+
+param(
+    [string]$ResourceGroup = "rg-ats-resume-analyzer",
+    [string]$Location = "centralindia",
+    [string]$EnvName = "cae-ats-analyzer",
+    [string]$AppName = "ats-resume-analyzer-api",
+    [string]$Image = "ghcr.io/abdulrehman1610/ats-resume-analyzer-api:latest",
+    [string]$FrontendUrl = "http://localhost:5173",
+    [ValidateSet("", "groq", "gemini", "openai", "anthropic")]
+    [string]$LlmProvider = "",
+    [string]$LlmApiKey = ""
+)
+
+$ErrorActionPreference = "Stop"
+
+Write-Host "==> Checking Azure CLI login..." -ForegroundColor Cyan
+az account show --only-show-errors | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Not logged in. Run 'az login' first and retry."
+    exit 1
+}
+
+Write-Host "==> Ensuring containerapp CLI extension and resource providers..." -ForegroundColor Cyan
+az extension add --name containerapp --upgrade --only-show-errors | Out-Null
+az provider register --namespace Microsoft.App --wait --only-show-errors | Out-Null
+az provider register --namespace Microsoft.OperationalInsights --only-show-errors | Out-Null
+
+Write-Host "==> Creating Resource Group '$ResourceGroup' in '$Location'..." -ForegroundColor Cyan
+az group create --name $ResourceGroup --location $Location --only-show-errors | Out-Null
+
+Write-Host "==> Creating Container Apps Environment '$EnvName' (logs-destination=none to save credits)..." -ForegroundColor Cyan
+$envExists = az containerapp env show --name $EnvName --resource-group $ResourceGroup --only-show-errors 2>$null
+if (-not $envExists) {
+    az containerapp env create `
+        --name $EnvName `
+        --resource-group $ResourceGroup `
+        --location $Location `
+        --logs-destination none `
+        --only-show-errors | Out-Null
+}
+
+$envVars = @(
+    "APP_ENV=production",
+    "CORS_ORIGINS=$FrontendUrl",
+    "MAX_UPLOAD_MB=5",
+    "PRELOAD_EMBEDDING_MODEL=true",
+    "HF_HUB_OFFLINE=1",
+    "TRANSFORMERS_OFFLINE=1"
+)
+
+$secretArgs = @()
+if ($LlmProvider -and $LlmApiKey) {
+    $envVars += "LLM_PROVIDER=$LlmProvider"
+    switch ($LlmProvider) {
+        "groq" {
+            $secretArgs += "groq-api-key=$LlmApiKey"
+            $envVars += "GROQ_API_KEY=secretref:groq-api-key"
+        }
+        "gemini" {
+            $secretArgs += "gemini-api-key=$LlmApiKey"
+            $envVars += "GEMINI_API_KEY=secretref:gemini-api-key"
+        }
+        "openai" {
+            $secretArgs += "openai-api-key=$LlmApiKey"
+            $envVars += "OPENAI_API_KEY=secretref:openai-api-key"
+        }
+        "anthropic" {
+            $secretArgs += "anthropic-api-key=$LlmApiKey"
+            $envVars += "ANTHROPIC_API_KEY=secretref:anthropic-api-key"
+        }
+    }
+}
+
+Write-Host "==> Deploying Container App '$AppName' (1 vCPU, 2 GiB RAM, scale 0..2)..." -ForegroundColor Cyan
+$appExists = az containerapp show --name $AppName --resource-group $ResourceGroup --only-show-errors 2>$null
+
+if (-not $appExists) {
+    $createArgs = @(
+        "containerapp", "create",
+        "--name", $AppName,
+        "--resource-group", $ResourceGroup,
+        "--environment", $EnvName,
+        "--image", $Image,
+        "--target-port", "8000",
+        "--ingress", "external",
+        "--cpu", "1.0",
+        "--memory", "2.0Gi",
+        "--min-replicas", "0",
+        "--max-replicas", "2",
+        "--env-vars"
+    ) + $envVars
+
+    if ($secretArgs.Count -gt 0) {
+        $createArgs += "--secrets"
+        $createArgs += $secretArgs
+    }
+
+    az @createArgs --only-show-errors | Out-Null
+} else {
+    if ($secretArgs.Count -gt 0) {
+        az containerapp secret set --name $AppName --resource-group $ResourceGroup --secrets @secretArgs --only-show-errors | Out-Null
+    }
+    az containerapp update `
+        --name $AppName `
+        --resource-group $ResourceGroup `
+        --image $Image `
+        --cpu 1.0 `
+        --memory 2.0Gi `
+        --min-replicas 0 `
+        --max-replicas 2 `
+        --set-env-vars @envVars `
+        --only-show-errors | Out-Null
+}
+
+$fqdn = az containerapp show `
+    --name $AppName `
+    --resource-group $ResourceGroup `
+    --query "properties.configuration.ingress.fqdn" `
+    --output tsv
+
+$apiUrl = "https://$fqdn"
+Write-Host ""
+Write-Host "Deployment complete!" -ForegroundColor Green
+Write-Host "  Backend HTTPS URL : $apiUrl" -ForegroundColor Yellow
+Write-Host "  Health Endpoint   : $apiUrl/health" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "Next step: Set VITE_API_BASE_URL=$apiUrl in Vercel (or Azure Static Web Apps) and re-run this script with -FrontendUrl https://your-frontend-url" -ForegroundColor Cyan

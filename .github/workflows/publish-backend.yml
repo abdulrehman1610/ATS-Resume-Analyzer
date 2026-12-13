@@ -1,0 +1,35 @@
+name: Publish Backend Container
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/publish-backend.yml"
+  workflow_dispatch:
+
+jobs:
+  publish-ghcr:
+    name: Build & Push FastAPI Image to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push linux/amd64 image
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE="ghcr.io/${OWNER}/ats-resume-analyzer-api"
+          SHA_TAG="sha-$(echo "${{ github.sha }}" | cut -c1-7)"
+          docker build --platform linux/amd64 -t "${IMAGE}:latest" -t "${IMAGE}:${SHA_TAG}" ./backend
+          docker push "${IMAGE}:latest"
+          docker push "${IMAGE}:${SHA_TAG}"

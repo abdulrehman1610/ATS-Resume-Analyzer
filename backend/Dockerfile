@@ -19,10 +19,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install CPU-only PyTorch first to avoid ~2 GB of unused CUDA wheels on Linux
+# Install CPU-only PyTorch first to avoid ~2 GB of unused CUDA wheels on x86_64 Linux
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
+    && if [ "$(uname -m)" = "x86_64" ]; then \
+         pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch; \
+       else \
+         pip install --no-cache-dir torch; \
+       fi \
     && pip install --no-cache-dir -r requirements.txt
 
 # Copy backend configs, taxonomy, and application modules
@@ -36,6 +40,10 @@ ARG PRELOAD_MODEL=true
 RUN if [ "$PRELOAD_MODEL" = "true" ]; then \
       python -c "from app.matching.semantic import preload_embedder; preload_embedder()"; \
     fi
+
+# Load baked-in embedding model strictly from local container cache at runtime (faster cold starts)
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1
 
 # Non-root runtime user with write access to Hugging Face cache if needed
 RUN useradd --create-home --uid 1000 appuser \
