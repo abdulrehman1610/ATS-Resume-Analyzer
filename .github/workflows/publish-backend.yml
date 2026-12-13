@@ -10,7 +10,7 @@ on:
 
 jobs:
   publish-ghcr:
-    name: Build & Push FastAPI Image to GHCR
+    name: Build, Push & Deploy FastAPI to Azure
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -50,3 +50,31 @@ jobs:
             ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.sha_tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Check if AZURE_CREDENTIALS secret is configured
+        id: azure_check
+        env:
+          AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+        run: |
+          if [ -n "$AZURE_CREDENTIALS" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "AZURE_CREDENTIALS secret not set — skipping automatic Azure Container App rollout."
+          fi
+
+      - name: Log in to Azure
+        if: steps.azure_check.outputs.enabled == 'true'
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy immutable image tag to Azure Container Apps
+        if: steps.azure_check.outputs.enabled == 'true'
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update \
+            --name ats-resume-analyzer-api \
+            --resource-group rg-ats-resume-analyzer \
+            --image "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.sha_tag }}" \
+            --only-show-errors

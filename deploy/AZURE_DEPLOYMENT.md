@@ -79,6 +79,19 @@ az containerapp update --name ats-resume-analyzer-api --resource-group rg-ats-re
 ```
 
 ### Pulling a New Backend Release After `git push`
+#### Automatic (Recommended — 1-Time Setup)
+`publish-backend.yml` automatically deploys every new `backend/**` push to Azure once you add the `AZURE_CREDENTIALS` repository secret:
+1. Create a least-privilege Service Principal scoped only to `rg-ats-resume-analyzer`:
+   ```powershell
+   az ad sp create-for-rbac `
+     --name "gh-ats-resume-analyzer" `
+     --role contributor `
+     --scopes /subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/rg-ats-resume-analyzer `
+     --json-auth
+   ```
+2. Copy the JSON output and save it in **GitHub Repo → Settings → Secrets and variables → Actions → New repository secret** as **`AZURE_CREDENTIALS`**.
+
+#### Manual Fallback
 Once GitHub Actions finishes building `:latest`:
 ```powershell
 az containerapp update `
