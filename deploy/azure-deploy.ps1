@@ -34,9 +34,6 @@ az extension add --name containerapp --upgrade --only-show-errors | Out-Null
 az provider register --namespace Microsoft.App --wait --only-show-errors | Out-Null
 az provider register --namespace Microsoft.OperationalInsights --only-show-errors | Out-Null
 
-Write-Host "==> Creating Resource Group '$ResourceGroup' in '$Location'..." -ForegroundColor Cyan
-az group create --name $ResourceGroup --location $Location --only-show-errors | Out-Null
-
 function Test-AzExists {
     param([scriptblock]$Command)
     $prev = $ErrorActionPreference
@@ -49,15 +46,31 @@ function Test-AzExists {
     }
 }
 
+function Invoke-AzChecked {
+    param([scriptblock]$Command, [string]$ActionName)
+    & $Command | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "$ActionName failed (exit code $LASTEXITCODE). If you saw RequestDisallowedByAzure, run: az policy assignment list --query `"[].parameters.listOfAllowedLocations.value[]`" -o tsv"
+        exit $LASTEXITCODE
+    }
+}
+
+Write-Host "==> Creating Resource Group '$ResourceGroup' in '$Location'..." -ForegroundColor Cyan
+Invoke-AzChecked -ActionName "Resource group creation" -Command {
+    az group create --name $ResourceGroup --location $Location --only-show-errors
+}
+
 Write-Host "==> Creating Container Apps Environment '$EnvName' (logs-destination=none to save credits)..." -ForegroundColor Cyan
 $envExists = Test-AzExists { az containerapp env show --name $EnvName --resource-group $ResourceGroup --only-show-errors }
 if (-not $envExists) {
-    az containerapp env create `
-        --name $EnvName `
-        --resource-group $ResourceGroup `
-        --location $Location `
-        --logs-destination none `
-        --only-show-errors | Out-Null
+    Invoke-AzChecked -ActionName "Container Apps Environment creation" -Command {
+        az containerapp env create `
+            --name $EnvName `
+            --resource-group $ResourceGroup `
+            --location $Location `
+            --logs-destination none `
+            --only-show-errors
+    }
 }
 
 $envVars = @(
@@ -116,21 +129,25 @@ if (-not $appExists) {
         $createArgs += $secretArgs
     }
 
-    az @createArgs --only-show-errors | Out-Null
+    Invoke-AzChecked -ActionName "Container App creation" -Command { az @createArgs --only-show-errors }
 } else {
     if ($secretArgs.Count -gt 0) {
-        az containerapp secret set --name $AppName --resource-group $ResourceGroup --secrets @secretArgs --only-show-errors | Out-Null
+        Invoke-AzChecked -ActionName "Setting Azure Container App secrets" -Command {
+            az containerapp secret set --name $AppName --resource-group $ResourceGroup --secrets @secretArgs --only-show-errors
+        }
     }
-    az containerapp update `
-        --name $AppName `
-        --resource-group $ResourceGroup `
-        --image $Image `
-        --cpu 1.0 `
-        --memory 2.0Gi `
-        --min-replicas 0 `
-        --max-replicas 2 `
-        --set-env-vars @envVars `
-        --only-show-errors | Out-Null
+    Invoke-AzChecked -ActionName "Container App update" -Command {
+        az containerapp update `
+            --name $AppName `
+            --resource-group $ResourceGroup `
+            --image $Image `
+            --cpu 1.0 `
+            --memory 2.0Gi `
+            --min-replicas 0 `
+            --max-replicas 2 `
+            --set-env-vars @envVars `
+            --only-show-errors
+    }
 }
 
 $fqdn = az containerapp show `
@@ -138,6 +155,10 @@ $fqdn = az containerapp show `
     --resource-group $ResourceGroup `
     --query "properties.configuration.ingress.fqdn" `
     --output tsv
+if ($LASTEXITCODE -ne 0 -or -not $fqdn) {
+    Write-Error "Could not retrieve Container App FQDN."
+    exit 1
+}
 
 $apiUrl = "https://$fqdn"
 Write-Host ""
