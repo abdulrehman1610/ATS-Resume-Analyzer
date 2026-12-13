@@ -37,8 +37,20 @@ az provider register --namespace Microsoft.OperationalInsights --only-show-error
 Write-Host "==> Creating Resource Group '$ResourceGroup' in '$Location'..." -ForegroundColor Cyan
 az group create --name $ResourceGroup --location $Location --only-show-errors | Out-Null
 
+function Test-AzExists {
+    param([scriptblock]$Command)
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = & $Command 2>$null
+        return ($LASTEXITCODE -eq 0 -and [bool]$out)
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
+
 Write-Host "==> Creating Container Apps Environment '$EnvName' (logs-destination=none to save credits)..." -ForegroundColor Cyan
-$envExists = az containerapp env show --name $EnvName --resource-group $ResourceGroup --only-show-errors 2>$null
+$envExists = Test-AzExists { az containerapp env show --name $EnvName --resource-group $ResourceGroup --only-show-errors }
 if (-not $envExists) {
     az containerapp env create `
         --name $EnvName `
@@ -81,7 +93,7 @@ if ($LlmProvider -and $LlmApiKey) {
 }
 
 Write-Host "==> Deploying Container App '$AppName' (1 vCPU, 2 GiB RAM, scale 0..2)..." -ForegroundColor Cyan
-$appExists = az containerapp show --name $AppName --resource-group $ResourceGroup --only-show-errors 2>$null
+$appExists = Test-AzExists { az containerapp show --name $AppName --resource-group $ResourceGroup --only-show-errors }
 
 if (-not $appExists) {
     $createArgs = @(
