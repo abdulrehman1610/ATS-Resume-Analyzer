@@ -6,6 +6,8 @@
 
 **Explainable NLP & Rule-Based ATS Resume Scoring Engine — Every Point Explained, Never Guessed.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-0B0B0F?logo=vercel&logoColor=white)](https://ats-resume-analyzer-mocha.vercel.app)
+[![API Status](https://img.shields.io/badge/API-Azure_Container_Apps-0078D4?logo=microsoftazure&logoColor=white)](https://ats-resume-analyzer-api.proudstone-4f4a421e.uaenorth.azurecontainerapps.io/health)
 [![CI](https://github.com/abdulrehman1610/ATS-Resume-Analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulrehman1610/ATS-Resume-Analyzer/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)](backend/app/main.py)
@@ -15,9 +17,24 @@
 
 *Upload a PDF or DOCX resume against any target job description to inspect exact skill matches, hybrid lexical + semantic alignment, seniority/experience fit, 9 deterministic ATS layout checks, ranked recoverable fixes, batch candidate rankings, and optional facts-only bullet rewrites.*
 
-[Architecture](#architecture--7-stage-pipeline) · [100-Point Rubric](#100-point-explainable-rubric) · [Quick Start](#quick-start) · [API Reference](#api-reference) · [Evaluation & Fairness](#evaluation--fairness-suite) · [Security & Privacy](#security--privacy)
+**[Launch Live App](https://ats-resume-analyzer-mocha.vercel.app)** · **[API Health Check](https://ats-resume-analyzer-api.proudstone-4f4a421e.uaenorth.azurecontainerapps.io/health)**
+
+[Live Deployment](#live-deployment) · [Architecture](#architecture--7-stage-pipeline) · [100-Point Rubric](#100-point-explainable-rubric) · [Quick Start](#quick-start) · [API Reference](#api-reference) · [Evaluation & Fairness](#evaluation--fairness-suite) · [Security & Privacy](#security--privacy)
 
 </div>
+
+---
+
+## Live Deployment
+
+- **Web App (Vercel):** https://ats-resume-analyzer-mocha.vercel.app
+- **FastAPI Backend (Azure Container Apps · UAE North):** https://ats-resume-analyzer-api.proudstone-4f4a421e.uaenorth.azurecontainerapps.io/health
+
+> **Cold-start note:** The Azure Container App scales down to `0` replicas when idle to preserve student credits, so the first request after inactivity may take ~10–20 seconds while the preloaded `BAAI/bge-small-en-v1.5` container wakes up. Every subsequent request completes in ~1–3 seconds.
+
+Both frontend and backend deploy automatically on push to `main`:
+- **Frontend:** Auto-built and served globally by Vercel from `frontend/`.
+- **Backend:** Built by [`.github/workflows/publish-backend.yml`](.github/workflows/publish-backend.yml), pushed to GitHub Container Registry (`ghcr.io`), and rolled out as an immutable revision to Azure Container Apps. See [`deploy/AZURE_DEPLOYMENT.md`](deploy/AZURE_DEPLOYMENT.md) for setup and demo warm-up commands.
 
 ---
 
@@ -242,7 +259,11 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs fro
 ```text
 .
 ├── .github/workflows/
-│   └── ci.yml                          # CI: frontend lint/build + backend pytest & fairness checks
+│   ├── ci.yml                          # CI: frontend lint/build + backend pytest & fairness checks
+│   └── publish-backend.yml             # CD: build backend image -> GHCR -> Azure Container Apps
+├── deploy/
+│   ├── azure-deploy.ps1                # Credit-safe Azure Container Apps provisioning script
+│   └── AZURE_DEPLOYMENT.md             # Azure Student deployment & operations guide
 ├── backend/
 │   ├── app/
 │   │   ├── api/routes.py               # /health, /api/v1/parse, /api/v1/analyze, /api/v1/rank
